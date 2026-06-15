@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grade 8 Physics Final — Interactive Tutor</title>
+<style>
+  :root{
+    --ink:#0f172a; --soft:#475569; --line:#e2e8f0;
+    --blue:#2563eb; --bluebg:#eff6ff; --bluebd:#bfdbfe;
+    --green:#15803d; --greenbg:#f0fdf4; --greenbd:#bbf7d0;
+    --amber:#b45309; --amberbg:#fffbeb; --amberbd:#fde68a;
+    --red:#dc2626; --redbg:#fef2f2; --redbd:#fecaca;
+    --gray:#64748b; --graybg:#f8fafc; --graybd:#e2e8f0;
+    --purple:#7c3aed;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; padding:0 14px 70px;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink); line-height:1.5; background:#f1f5f9; max-width:980px; margin:0 auto;
+    -webkit-font-smoothing:antialiased;
+  }
+  header.top{
+    text-align:center; padding:26px 16px 18px; margin:0 -14px 0;
+    background:linear-gradient(135deg,#3730a3,#6d28d9); color:#fff;
+  }
+  header.top h1{margin:0 0 4px; font-size:1.55rem}
+  header.top p{margin:2px 0; font-size:.92rem; opacity:.93}
+
+  .scorebar{
+    position:sticky; top:0; z-index:30; background:#fff; border-bottom:1px solid var(--line);
+    margin:0 -14px 14px; padding:8px 16px; display:flex; align-items:center; gap:12px;
+    box-shadow:0 2px 6px rgba(15,23,42,.05);
+  }
+  .scorebar .track{flex:1; height:10px; background:#e2e8f0; border-radius:99px; overflow:hidden}
+  .scorebar .fill{height:100%; width:0; background:linear-gradient(90deg,#8b5cf6,#6d28d9); border-radius:99px; transition:width .5s ease}
+  .scorebar .lbl{font-weight:700; font-size:.9rem; white-space:nowrap}
+  .scorebar .mute{border:1px solid var(--line); background:#fff; border-radius:8px; padding:5px 9px; cursor:pointer; font-size:1rem; line-height:1}
+  .scorebar .mute:hover{background:var(--graybg)}
+
+  .panel{background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px 16px; margin:14px 0}
+  .panel h2{margin:0 0 8px; font-size:1.05rem}
+  .howto ol{margin:6px 0 0; padding-left:20px}
+  .howto li{margin:5px 0}
+  .legend{display:flex; flex-wrap:wrap; gap:8px 16px; margin-top:10px; font-size:.82rem; color:var(--soft)}
+  .legend span{display:inline-flex; align-items:center; gap:6px}
+  .sw{width:20px; border-top-width:3px; border-top-style:solid; display:inline-block}
+
+  .part{margin:26px 0 6px; padding:10px 16px; border-radius:12px; background:linear-gradient(135deg,#1e293b,#334155); color:#fff}
+  .part h2{margin:0; font-size:1.15rem; display:flex; align-items:center; gap:10px}
+
+  .lesson{
+    background:var(--amberbg); border:1px solid var(--amberbd); border-left:5px solid var(--amber);
+    border-radius:12px; padding:12px 16px; margin:16px 0 12px;
+  }
+  .lesson h3{margin:0 0 6px; color:var(--amber); font-size:1.02rem}
+  .lesson ul{margin:6px 0 0; padding-left:20px}
+  .lesson li{margin:4px 0}
+  .lesson p{margin:6px 0}
+  .formula{display:inline-block; background:#fff; border:1px solid var(--amberbd); border-radius:8px; padding:3px 10px; font-weight:700; color:var(--amber); margin:4px 0}
+  table.mini{width:100%; border-collapse:collapse; font-size:.86rem; margin-top:6px}
+  table.mini th,table.mini td{border:1px solid var(--amberbd); padding:5px 8px; text-align:left}
+  table.mini th{background:#fff7ed}
+
+  .exq{background:#fff; border:1px solid var(--line); border-radius:16px; margin:16px 0; overflow:hidden; box-shadow:0 1px 3px rgba(15,23,42,.06)}
+  .exq-h{background:#0f172a; color:#fff; padding:10px 16px; display:flex; align-items:center; gap:10px; font-weight:600}
+  .exq-h .tag{background:#6d28d9; font-size:.7rem; font-weight:800; padding:2px 9px; border-radius:99px; letter-spacing:.4px; white-space:nowrap}
+  .exq-h .exq-title{flex:1; font-size:.98rem}
+  .exq-h .badge{width:26px; height:26px; border-radius:50%; background:#1e293b; color:#94a3b8; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:.9rem; border:2px solid #334155}
+  .exq-h .badge.done{background:#16a34a; color:#fff; border-color:#22c55e}
+  .exq-body{padding:14px 16px}
+  .given{font-size:.92rem; color:var(--soft); background:var(--graybg); border-left:3px solid var(--bluebd); padding:8px 12px; border-radius:0 8px 8px 0; margin-bottom:14px}
+
+  .layout{display:grid; grid-template-columns:1fr; gap:16px}
+  @media(min-width:700px){ .layout.has-fig{grid-template-columns:320px 1fr; align-items:start} }
+
+  .stage{background:#fff; border:1px solid var(--line); border-radius:12px; padding:8px; position:sticky; top:64px}
+  .canvas{width:100%; height:auto; display:block; border:2px dashed #e2e8f0; border-radius:10px; background:#fff; min-height:170px}
+  .hintxt{font:600 13px -apple-system,"Segoe UI",sans-serif; fill:#cbd5e1}
+
+  .ink{opacity:0; transform:scale(.94); transform-box:fill-box; transform-origin:center; transition:opacity .5s ease, transform .5s ease}
+  .ink.shown{opacity:1; transform:scale(1)}
+  .canvas.debug .ink{opacity:1 !important; transform:none !important; transition:none !important}
+
+  .stepbar{font-size:.78rem; font-weight:700; color:var(--purple); text-transform:uppercase; letter-spacing:.5px; margin-bottom:4px; display:flex; align-items:center; gap:8px}
+  .rdbtn{border:1px solid var(--line); background:#fff; border-radius:7px; padding:1px 7px; cursor:pointer; font-size:.85rem; line-height:1.5; vertical-align:middle}
+  .rdbtn:hover{background:var(--graybg)}
+  .lesson-rd{display:inline-block; margin:0 0 8px; color:var(--amber); border-color:var(--amberbd); font-weight:600; font-size:.78rem; text-transform:none; letter-spacing:0}
+  .prompt{font-size:1.02rem; font-weight:650; margin:0 0 12px}
+  .choices{display:flex; flex-direction:column; gap:9px}
+  .choice{
+    text-align:left; font-size:.95rem; font-family:inherit; color:var(--ink);
+    background:#fff; border:2px solid var(--line); border-radius:11px; padding:11px 14px; cursor:pointer;
+    transition:border-color .15s, background .15s, transform .05s; line-height:1.35;
+  }
+  .choice:hover:not(.locked){border-color:var(--purple); background:#f5f3ff}
+  .choice:active:not(.locked){transform:scale(.99)}
+  .choice.correct{border-color:#16a34a; background:var(--greenbg); font-weight:700}
+  .choice.correct::after{content:" ✓"; color:#16a34a}
+  .choice.wrong{border-color:var(--red); background:var(--redbg); color:#991b1b}
+  .choice.wrong::after{content:" ✗"; color:var(--red)}
+  .choice.locked{cursor:default; opacity:.85}
+  .choice.pulse{animation:pulse 1s ease infinite; border-color:#16a34a}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(22,163,74,.4)}50%{box-shadow:0 0 0 6px rgba(22,163,74,0)}}
+
+  .feedback{margin-top:12px; padding:10px 12px; border-radius:10px; font-size:.92rem}
+  .feedback.ok{background:var(--greenbg); border:1px solid var(--greenbd); color:#14532d}
+  .feedback.no{background:var(--redbg); border:1px solid var(--redbd); color:#991b1b}
+  .navrow{margin-top:12px; display:flex; gap:8px; align-items:center}
+  .next{font-family:inherit; font-size:.95rem; font-weight:700; color:#fff; background:#6d28d9; border:none; border-radius:10px; padding:10px 18px; cursor:pointer; transition:background .15s}
+  .next:hover{background:#5b21b6}
+  .solved{margin-top:12px; animation:pop .4s ease}
+  @keyframes pop{0%{transform:scale(.9);opacity:0}100%{transform:scale(1);opacity:1}}
+  .ans{font-weight:800; color:#15803d; background:var(--greenbg); border:1px solid var(--greenbd); border-radius:10px; padding:9px 14px}
+  .rulechip{margin-top:8px; display:inline-block; background:#fff; border:1px dashed var(--amber); color:var(--amber); border-radius:8px; padding:4px 10px; font-weight:600; font-size:.85rem}
+
+  #celebrate{text-align:center; background:linear-gradient(135deg,#6d28d9,#8b5cf6); color:#fff; border-radius:16px; padding:24px; margin:20px 0; font-size:1.15rem; font-weight:700}
+  .footer{text-align:center; color:var(--gray); font-size:.82rem; margin-top:26px; padding-top:14px; border-top:1px solid var(--line)}
+
+  /* SVG generic */
+  .canvas text{font-family:-apple-system,"Segoe UI",sans-serif}
+  .lbl{font:700 13px -apple-system,"Segoe UI",sans-serif;fill:#0f172a}
+  .lbl-sm{font:600 11px -apple-system,"Segoe UI",sans-serif;fill:#334155}
+  .dim{font:700 12px -apple-system,"Segoe UI",sans-serif;fill:#b91c1c}
+  .obj{fill:#fde68a;stroke:#92400e;stroke-width:1.5}
+  .obj2{fill:#fed7aa;stroke:#9a3412;stroke-width:1.5}
+  .ground{stroke:#334155;stroke-width:2}
+  .surface{fill:#e2e8f0;stroke:#334155;stroke-width:1.5}
+  /* force vectors */
+  .vec{stroke-width:3.5;fill:none}
+  .vec-w{stroke:#dc2626} .vec-n{stroke:#0d9488} .vec-t{stroke:#2563eb} .vec-a{stroke:#ea580c} .vec-f{stroke:#7c3aed} .vec-g{stroke:#16a34a}
+  .lab-w{fill:#dc2626;font:800 13px sans-serif} .lab-n{fill:#0d9488;font:800 13px sans-serif}
+  .lab-t{fill:#2563eb;font:800 13px sans-serif} .lab-a{fill:#ea580c;font:800 13px sans-serif}
+  .lab-f{fill:#7c3aed;font:800 13px sans-serif} .lab-g{fill:#16a34a;font:800 13px sans-serif}
+  /* circuit */
+  .wire{stroke:#334155;stroke-width:2.4;fill:none}
+  .wire.flow{stroke:#2563eb}
+  .comp{stroke:#1e293b;stroke-width:2.4;fill:none}
+  .pos{fill:#dc2626} .neg{fill:#2563eb}
+  .charge{stroke-width:2}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>⚡ Grade 8 Physics — Interactive Final Tutor</h1>
+  <p>Unit 3: Forces &amp; Electricity · Final Exam Revision</p>
+  <p style="font-size:.82rem">Answer each step, watch the diagram build, and learn the rule. 🔊 sound on!</p>
+</header>
+
+<div class="scorebar">
+  <span class="lbl">⭐ <span id="scoreNum">0</span> / <span id="scoreTot">0</span></span>
+  <div class="track"><div class="fill" id="scoreFill"></div></div>
+  <button class="mute" id="readBtn" title="Read aloud on/off">🗣️</button>
+  <button class="mute" id="muteBtn" title="Sound effects on/off">🔊</button>
+</div>
+
+<div class="panel howto">
+  <h2>🎮 How this works</h2>
+  <ol>
+    <li>The tutor is split into <b>topics</b>. Read the yellow <b>Lesson</b> box first — it gives the rule.</li>
+    <li>Each activity is solved <b>one step at a time</b>. <b>Tap the answer</b> you think is right.</li>
+    <li>✅ <b>Right</b> → the diagram is drawn + a short "why", and you move on (with a happy sound).</li>
+    <li>❌ <b>Wrong</b> → you get a hint and can try again.</li>
+    <li>Finish all the steps to complete an activity and earn a ⭐.</li>
+    <li>🗣️ <b>Read aloud:</b> the tutor reads each question, the choices and the answer out loud. Tap 🗣️ (top-right) to turn it off, the small 🔈 to replay a question, or "🔈 Read this lesson" inside a yellow box. Tap 🔊 to mute the ding sounds.</li>
+  </ol>
+  <div class="legend">
+    <span><i class="sw" style="border-top-color:#dc2626"></i> weight</span>
+    <span><i class="sw" style="border-top-color:#0d9488"></i> normal</span>
+    <span><i class="sw" style="border-top-color:#2563eb"></i> tension</span>
+    <span><i class="sw" style="border-top-color:#ea580c"></i> applied / push</span>
+    <span><i class="sw" style="border-top-color:#7c3aed"></i> friction</span>
+  </div>
+</div>
+
+<div id="app"></div>
+
+<div id="celebrate" hidden>🎉 Outstanding! You completed the whole physics revision! You're exam-ready. ⚡💪</div>
+
+<div class="footer">
+  Interactive study aid · Grade 8 Physics (Unit 3: Forces &amp; Electricity)<br>
+  Built from the class notes &amp; slides. Always practise drawing diagrams by hand too. 💜
+</div>
+
+<script>
+const SVGNS = "http://www.w3.org/2000/svg";
+const DEBUG_ALL = location.search.indexOf("revealAll") >= 0;
+
+/* ---------- SOUND ---------- */
+let audioCtx = null, muted = false;
+function sfx(kind){
+  if(muted) return;
+  try{
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const t0 = audioCtx.currentTime;
+    const tone = (f, s, d, v, type) => {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type || "sine"; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t0 + s);
+      g.gain.exponentialRampToValueAtTime(v, t0 + s + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + s + d);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(t0 + s); o.stop(t0 + s + d + 0.02);
+    };
+    if(kind === "correct"){ tone(659,0,0.12,0.18); tone(988,0.10,0.20,0.16); }
+    else if(kind === "wrong"){ tone(196,0,0.22,0.16,"triangle"); }
+    else if(kind === "done"){ tone(523,0,0.13,0.18); tone(659,0.12,0.13,0.18); tone(784,0.24,0.13,0.18); tone(1047,0.36,0.34,0.2); }
+  }catch(e){}
+}
+const muteBtn = document.getElementById("muteBtn");
+muteBtn.addEventListener("click", () => {
+  muted = !muted;
+  muteBtn.textContent = muted ? "🔇" : "🔊";
+});
+
+/* ---------- READ ALOUD (text-to-speech) ---------- */
+let readAloud = true;
+const ttsOK = ("speechSynthesis" in window);
+const readBtn = document.getElementById("readBtn");
+function ttsText(html){
+  const tmp = document.createElement("div");
+  tmp.innerHTML = html;
+  tmp.querySelectorAll("li,p,h3,tr,br,div,span").forEach(e=>e.appendChild(document.createTextNode(". ")));
+  let t = tmp.textContent || "";
+  const subs="₀₁₂₃₄₅₆₇₈₉";
+  t = t.replace(/[₀₁₂₃₄₅₆₇₈₉]/g, c=>String(subs.indexOf(c)));
+  t = t.replace(/×/g," times ").replace(/÷/g," divided by ").replace(/⊥/g," perpendicular to ")
+       .replace(/∥/g," parallel to ").replace(/→/g," to ").replace(/²/g," squared ")
+       .replace(/°/g," degrees ").replace(/≈/g," approximately ").replace(/μ/g," mu ")
+       .replace(/·/g," ").replace(/−/g," minus ").replace(/\+/g," plus ")
+       .replace(/=/g," equals ").replace(/\//g," per ").replace(/&/g," and ");
+  t = t.replace(/[←-⇿⌀-➿⬀-⯿✅❌✓✗⊕ⒶⓋⓂ□]/g," ");
+  try{ t = t.replace(/[\u{1F000}-\u{1FAFF}]/gu," "); }catch(e){}
+  return t.replace(/\s+/g," ").trim();
+}
+function speak(html){
+  if(!readAloud || !ttsOK) return;
+  try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(ttsText(html)); u.rate=0.95; u.lang="en-US"; speechSynthesis.speak(u); }catch(e){}
+}
+if(readBtn){
+  if(!ttsOK){ readBtn.style.display="none"; }
+  readBtn.addEventListener("click", ()=>{
+    readAloud = !readAloud;
+    readBtn.style.opacity = readAloud ? "1" : "0.45";
+    readBtn.title = readAloud ? "Read aloud is ON" : "Read aloud is OFF";
+    if(!readAloud) try{ speechSynthesis.cancel(); }catch(e){}
+  });
+}
+
+/* ---------- SVG DEFS (arrowheads) ---------- */
+const DEFS = `<defs>
+  <marker id="ahW" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+  <marker id="ahN" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0d9488"/></marker>
+  <marker id="ahT" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker>
+  <marker id="ahA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker>
+  <marker id="ahF" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker>
+  <marker id="ahG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker>
+  <marker id="ahK" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+</defs>`;
+
+/* ================= DATA ================= */
+const ITEMS = [
+
+/* =========================================================
+   PART 1 — FORCES
+   ========================================================= */
+{type:"part", html:`🟣 PART 1 — FORCES`},
+
+{type:"lesson", html:`<h3>📘 Lesson 1 — What is a force? Types &amp; characteristics</h3>
+<p>A <b>force</b> is a push or a pull. There are two kinds:</p>
+<ul>
+<li><b>Contact forces</b> — act only when objects <b>touch</b> (friction, normal, tension, applied force, air resistance).</li>
+<li><b>Forces at a distance</b> — act with <b>no contact</b> (gravity/weight, magnetic, electric).</li>
+</ul>
+<p>Every force has <b>4 characteristics</b>:</p>
+<ul>
+<li><b>Point of application</b> — where the force starts.</li>
+<li><b>Line of action</b> — the line it acts along (vertical, horizontal, oblique).</li>
+<li><b>Direction</b> — N, S, E, W, NE, … (or up/down/left/right).</li>
+<li><b>Magnitude</b> — the size of the force, in <b>Newtons (N)</b>.</li>
+</ul>
+<p class="formula">Tip: for a force at a distance, the point of application is the CENTRE of the object.</p>`},
+
+{type:"ex", num:"F1", topic:"Forces", title:"Contact force or force at a distance?", viewBox:"0 0 320 200",
+ given:`Decide whether each everyday force happens by touching (contact) or with no touching (at a distance).`,
+ finalAnswer:"Contact needs touching; gravity, magnetic & electric act at a distance.",
+ rule:"a force at a distance acts at the centre of the object",
+ steps:[
+  {key:"a", prompt:`A table pushes up on a book lying on it. The book and table TOUCH. This force is…`,
+   choices:[`a CONTACT force`,`a force at a DISTANCE`,`not a force at all`], correct:0,
+   explain:`The book sits on the table, so they are in contact — this is a contact force (the normal force).`,
+   hint:`Do the two objects touch?`,
+   add:`<line x1="30" y1="120" x2="120" y2="120" class="ground"/><rect x="50" y="98" width="44" height="22" class="obj"/><line x1="72" y1="96" x2="72" y2="58" class="vec vec-n" marker-end="url(#ahN)"/><text x="78" y="66" class="lab-n">N</text><text x="40" y="138" class="lbl-sm">book on table (touch)</text>`},
+  {key:"b", prompt:`The Earth pulls a falling apple downward with NOTHING touching it. This force is…`,
+   choices:[`a force at a DISTANCE`,`a CONTACT force`,`friction`], correct:0,
+   explain:`Gravity (weight) pulls the apple with no contact — it acts at a distance.`,
+   hint:`Is anything touching the apple as it falls?`,
+   add:`<circle cx="190" cy="70" r="12" fill="#ef4444" stroke="#991b1b" stroke-width="1.5"/><line x1="190" y1="84" x2="190" y2="135" class="vec vec-w" marker-end="url(#ahW)"/><text x="196" y="116" class="lab-w">W</text><text x="158" y="158" class="lbl-sm">apple + gravity (no touch)</text>`},
+  {key:"c", prompt:`A magnet attracts a paperclip across a small gap (no touching). This is…`,
+   choices:[`a force at a DISTANCE (magnetic)`,`a CONTACT force`,`tension`], correct:0,
+   explain:`Magnetic force works across a gap with no contact — a force at a distance.`,
+   hint:`There is a gap — nothing is touching.`,
+   add:`<rect x="245" y="92" width="26" height="20" fill="#94a3b8" stroke="#334155" stroke-width="1.5"/><rect x="294" y="96" width="9" height="12" fill="#cbd5e1" stroke="#334155" stroke-width="1.2"/><line x1="276" y1="102" x2="291" y2="102" class="vec" stroke="#7c3aed" marker-end="url(#ahF)"/><text x="244" y="130" class="lbl-sm">magnet ↔ clip</text>`},
+  {key:"d", prompt:`Which list is made of ONLY forces that act at a distance?`,
+   choices:[`gravity, magnetic, electric`,`friction, tension, normal`,`applied, normal, friction`], correct:0,
+   explain:`Gravity, magnetic and electric forces all act without contact. The others are contact forces.`,
+   hint:`Which forces work with no touching?`, add:``}
+ ]},
+
+{type:"ex", num:"F2", topic:"Forces", title:"The 4 characteristics of a force", viewBox:"0 0 320 200",
+ given:`A boy pushes a crate to the right with a force F = 10 N. Describe the 4 characteristics of this applied force.`,
+ svgBase:`<line x1="30" y1="150" x2="300" y2="150" class="ground"/><rect x="70" y="118" width="60" height="32" class="obj"/>`,
+ finalAnswer:"Point of application: edge of the crate · Line: horizontal · Direction: East (right) · Magnitude: 10 N",
+ rule:"every force = point of application + line of action + direction + magnitude",
+ steps:[
+  {key:"a", prompt:`(1) POINT OF APPLICATION — where does the push start?`,
+   choices:[`At the crate where the hand touches it`,`At the centre of the Earth`,`Far away in the sky`], correct:0,
+   explain:`The point of application is where the force acts on the body — the spot on the crate the hand pushes.`,
+   hint:`Where does the boy's hand touch?`,
+   add:`<circle cx="130" cy="134" r="4" fill="#ea580c"/><text x="136" y="128" class="lab-a">point of application</text>`},
+  {key:"b", prompt:`(2) LINE OF ACTION — along which line does the force act?`,
+   choices:[`A horizontal line`,`A vertical line`,`A circle`], correct:0,
+   explain:`The push is sideways, so its line of action is horizontal.`,
+   hint:`The push is sideways, not up/down.`,
+   add:`<line x1="40" y1="134" x2="300" y2="134" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="5 4"/><text x="44" y="128" class="lbl-sm">line of action (horizontal)</text>`},
+  {key:"c", prompt:`(3) DIRECTION — which way does the force point?`,
+   choices:[`To the right (East)`,`Downwards`,`To the left (West)`], correct:0,
+   explain:`The boy pushes the crate to the right → direction is East.`,
+   hint:`Which way is he pushing the crate?`,
+   add:`<line x1="130" y1="134" x2="240" y2="134" class="vec vec-a" marker-end="url(#ahA)"/><text x="180" y="128" class="lab-a">F → East</text>`},
+  {key:"d", prompt:`(4) MAGNITUDE — what is the size of the force, and its unit?`,
+   choices:[`10 Newtons (N)`,`10 kilograms (kg)`,`10 metres (m)`], correct:0,
+   explain:`Magnitude is the size of the force, measured in Newtons (N). Here F = 10 N.`,
+   hint:`Force is measured in Newtons.`,
+   add:`<text x="180" y="120" class="lab-a">F = 10 N</text>`}
+ ]},
+
+{type:"lesson", html:`<h3>📗 Lesson 2 — The 5 force types &amp; their directions</h3>
+<table class="mini">
+<tr><th>Force</th><th>Sym.</th><th>Direction / line of action</th><th>Point of application (where it starts)</th></tr>
+<tr><td>Weight</td><td>W</td><td>vertical, always <b>downwards</b></td><td>the <b>centre</b> of the object</td></tr>
+<tr><td>Normal</td><td>N</td><td><b>perpendicular</b> to the surface</td><td>contact point with the surface</td></tr>
+<tr><td>Tension</td><td>T</td><td><b>along</b> the string/cable, towards the pull</td><td>where the string is attached</td></tr>
+<tr><td>Applied</td><td>F</td><td>in the direction of the push/pull</td><td>where the push/pull touches</td></tr>
+<tr><td>Friction</td><td>f</td><td>along the surface, <b>opposite</b> the motion</td><td>contact point with the surface</td></tr>
+</table>`},
+
+{type:"ex", num:"F3", topic:"Forces", title:"Directions of the forces", viewBox:"0 0 320 210",
+ given:`A box on the ground is pulled to the right by a rope. Show the direction of each force acting on it.`,
+ svgBase:`<line x1="20" y1="160" x2="300" y2="160" class="ground"/><rect x="90" y="128" width="60" height="32" class="obj"/><line x1="150" y1="138" x2="250" y2="118" stroke="#1e293b" stroke-width="1.6"/><text x="232" y="112" class="lbl-sm">rope</text>`,
+ finalAnswer:"Weight ↓, Normal ↑ (⊥ ground), Tension along the rope, Friction ← (opposite motion)",
+ rule:"normal ⊥ surface · tension along the string · friction opposes motion · weight straight down",
+ steps:[
+  {key:"a", prompt:`WEIGHT (W) — which way does it act?`,
+   choices:[`Straight down, from the centre`,`Straight up`,`Along the rope`], correct:0,
+   explain:`Weight always pulls straight down, from the centre of the object.`,
+   hint:`Gravity pulls everything which way?`,
+   add:`<line x1="120" y1="148" x2="120" y2="198" class="vec vec-w" marker-end="url(#ahW)"/><text x="124" y="186" class="lab-w">W</text>`},
+  {key:"b", prompt:`NORMAL (N) — the ground pushes the box…`,
+   choices:[`Straight up, perpendicular to the ground`,`Down into the ground`,`Sideways`], correct:0,
+   explain:`The normal force is perpendicular to the surface, pushing the box up off the ground.`,
+   hint:`"Normal" means perpendicular to the surface.`,
+   add:`<line x1="120" y1="128" x2="120" y2="80" class="vec vec-n" marker-end="url(#ahN)"/><text x="124" y="92" class="lab-n">N</text>`},
+  {key:"c", prompt:`TENSION (T) — the rope pulls the box…`,
+   choices:[`Along the rope, towards the pull`,`Straight down`,`Opposite to the rope`], correct:0,
+   explain:`Tension acts along the string/rope, towards the direction of the pull.`,
+   hint:`Tension follows the line of the rope.`,
+   add:`<line x1="150" y1="138" x2="240" y2="120" class="vec vec-t" marker-end="url(#ahT)"/><text x="208" y="134" class="lab-t">T</text>`},
+  {key:"d", prompt:`FRICTION (f) — as the box slides right, friction acts…`,
+   choices:[`To the left, opposite the motion`,`To the right, with the motion`,`Straight up`], correct:0,
+   explain:`Friction always acts along the surface, opposite to the direction of motion.`,
+   hint:`Friction fights the motion.`,
+   add:`<line x1="110" y1="160" x2="55" y2="160" class="vec vec-f" marker-end="url(#ahF)"/><text x="60" y="176" class="lab-f">f</text>`}
+ ]},
+
+{type:"lesson", html:`<h3>📙 Lesson 3 — Weight</h3>
+<p>Weight is the force of gravity on an object. It is calculated with:</p>
+<div class="formula">W = m × g &nbsp;&nbsp;(g = 10 m/s²)</div>
+<ul>
+<li><b>m</b> = mass in kilograms (kg) &nbsp;·&nbsp; <b>W</b> = weight in Newtons (N)</li>
+<li>Point of application: centre · Line of action: vertical · Direction: downwards</li>
+</ul>`},
+
+{type:"ex", num:"F4", topic:"Forces", title:"Calculating weight (W = m × g)", viewBox:"0 0 280 200",
+ given:`Use W = m × g with g = 10 m/s² to find the weight of each object.`,
+ svgBase:`<line x1="30" y1="150" x2="250" y2="150" class="ground"/><rect x="105" y="112" width="60" height="38" class="obj"/><text x="120" y="136" class="lbl-sm">mass m</text>`,
+ finalAnswer:"W = m × g (g = 10 m/s²); weight points straight down.",
+ rule:"W = m × g, weight in Newtons, always downwards",
+ steps:[
+  {key:"a", prompt:`Which formula gives the weight of an object?`,
+   choices:[`W = m × g`,`W = m + g`,`W = m ÷ g`], correct:0,
+   explain:`Weight = mass × gravitational acceleration: W = m × g.`,
+   hint:`Weight grows when mass grows (multiply).`,
+   add:`<line x1="135" y1="150" x2="135" y2="192" class="vec vec-w" marker-end="url(#ahW)"/><text x="139" y="180" class="lab-w">W</text>`},
+  {key:"b", prompt:`A box has mass m = 10 kg. With g = 10, its weight W = ?`,
+   choices:[`100 N`,`20 N`,`1 N`], correct:0,
+   explain:`W = m × g = 10 × 10 = 100 N.`,
+   hint:`10 × 10 = ?`, add:``},
+  {key:"c", prompt:`A bag has mass m = 3 kg. Its weight W = ?`,
+   choices:[`30 N`,`13 N`,`3 N`], correct:0,
+   explain:`W = m × g = 3 × 10 = 30 N.`,
+   hint:`3 × 10 = ?`, add:``},
+  {key:"d", prompt:`The weight of any object always points…`,
+   choices:[`downwards, toward the Earth's centre`,`upwards`,`sideways`], correct:0,
+   explain:`Gravity pulls everything down toward the Earth's centre, so weight points down.`,
+   hint:`Which way do things fall?`, add:``}
+ ]},
+
+{type:"lesson", html:`<h3>📐 Lesson 4 — Free Body Diagrams (FBD)</h3>
+<p>An FBD shows <b>all the forces acting on one object</b> as arrows. Steps:</p>
+<ul>
+<li>1️⃣ Think which forces act on the object and list them.</li>
+<li>2️⃣ For each force, find its properties (where it starts, which line).</li>
+<li>3️⃣ Draw each force as an arrow in the correct direction.</li>
+</ul>
+<p>Remember: <b>Weight</b> is always there (down). Add <b>Normal</b> if it rests on a surface, <b>Tension</b> if a string/spring pulls it, <b>Applied</b> if something pushes/pulls it, and <b>Friction</b> if it slides.</p>`},
+
+{type:"ex", num:"F5", topic:"Forces", title:"FBD — block on an incline held by a string", viewBox:"0 0 320 240",
+ given:`A 10 kg block rests on a slope and is held by a string running up the slope. Draw its free body diagram.`,
+ svgBase:`<polygon points="40,205 275,205 40,80" class="surface"/><g transform="rotate(29.5 150 128)"><rect x="132" y="112" width="36" height="26" class="obj"/></g><line x1="150" y1="120" x2="92" y2="88" stroke="#1e293b" stroke-width="1.6"/><text x="70" y="84" class="lbl-sm">string</text><text x="150" y="150" class="lbl-sm">m=10kg</text>`,
+ finalAnswer:"Weight (down), Tension (up the slope), Normal (⊥ to the surface).",
+ rule:"normal ⊥ surface · tension along string · weight straight down",
+ steps:[
+  {key:"a", prompt:`Which forces act on the block (it rests on the surface AND a string holds it)?`,
+   choices:[`Weight, Tension and Normal — three forces`,`Only the weight`,`Weight and friction`], correct:0,
+   explain:`It rests on a surface (Normal), a string holds it (Tension), and gravity acts (Weight). Three forces.`,
+   hint:`Surface → Normal. String → Tension. Gravity → Weight.`, add:``},
+  {key:"b", prompt:`Draw the WEIGHT. Where does it start and which way?`,
+   choices:[`From the centre, straight down`,`From a corner, upward`,`Along the slope`], correct:0,
+   explain:`Weight always acts from the centre of the block, straight down.`,
+   hint:`Weight is never tilted — always straight down.`,
+   add:`<line x1="150" y1="126" x2="150" y2="200" class="vec vec-w" marker-end="url(#ahW)"/><text x="154" y="186" class="lab-w">W</text>`},
+  {key:"c", prompt:`Draw the TENSION (the string pulls the block).`,
+   choices:[`Up the slope, along the string`,`Straight up`,`Down the slope`], correct:0,
+   explain:`Tension acts along the string — up the slope, toward where the string pulls.`,
+   hint:`Tension follows the string.`,
+   add:`<line x1="150" y1="120" x2="92" y2="88" class="vec vec-t" marker-end="url(#ahT)"/><text x="104" y="100" class="lab-t">T</text>`},
+  {key:"d", prompt:`Draw the NORMAL force from the surface.`,
+   choices:[`Perpendicular to the slope, away from it`,`Straight up`,`Along the slope`], correct:0,
+   explain:`The normal force is perpendicular to the surface (the slope), pushing the block away from it.`,
+   hint:`"Normal" = perpendicular to the surface, not to the ground.`,
+   add:`<line x1="156" y1="118" x2="192" y2="55" class="vec vec-n" marker-end="url(#ahN)"/><text x="194" y="58" class="lab-n">N</text>`}
+ ]},
+
+{type:"ex", num:"F6", topic:"Forces", title:"FBD — mass hanging on a spring", viewBox:"0 0 280 240",
+ given:`A 2 kg mass hangs at rest from a spring fixed to the ceiling. Draw its free body diagram.`,
+ svgBase:`<line x1="40" y1="40" x2="170" y2="40" stroke="#334155" stroke-width="3"/><path d="M105,42 L105,55 L92,60 L118,68 L92,76 L118,84 L92,92 L118,100 L105,105 L105,118" stroke="#64748b" stroke-width="2" fill="none"/><rect x="82" y="118" width="46" height="34" class="obj"/><text x="135" y="140" class="lbl-sm">m=2kg</text>`,
+ finalAnswer:"Weight (down) and Tension / spring force (up).",
+ rule:"a hanging spring/string pulls UP with tension; weight pulls down",
+ steps:[
+  {key:"a", prompt:`Which forces act on the hanging mass?`,
+   choices:[`Weight (down) and Tension from the spring (up)`,`Only the weight`,`Weight and normal force`], correct:0,
+   explain:`Gravity gives Weight (down) and the spring gives Tension (up). No surface, so no normal force.`,
+   hint:`It hangs in the air — nothing pushes it from below.`, add:``},
+  {key:"b", prompt:`Draw the WEIGHT.`,
+   choices:[`From the centre, straight down`,`Upwards`,`Sideways`], correct:0,
+   explain:`Weight acts from the centre, straight down.`,
+   hint:`Weight always points down.`,
+   add:`<line x1="105" y1="152" x2="105" y2="210" class="vec vec-w" marker-end="url(#ahW)"/><text x="109" y="196" class="lab-w">W</text>`},
+  {key:"c", prompt:`Draw the TENSION (spring force).`,
+   choices:[`Straight up, along the spring`,`Straight down`,`To the side`], correct:0,
+   explain:`The spring pulls the mass up — tension acts upward along the spring.`,
+   hint:`The spring holds it up.`,
+   add:`<line x1="105" y1="118" x2="105" y2="62" class="vec vec-t" marker-end="url(#ahT)"/><text x="109" y="80" class="lab-t">T</text>`}
+ ]},
+
+{type:"ex", num:"F7", topic:"Forces", title:"FBD — pushing a box along the floor", viewBox:"0 0 340 220",
+ given:`A person pushes a 3 kg box to the right along the floor. Draw all the forces on the box.`,
+ svgBase:`<line x1="20" y1="180" x2="320" y2="180" class="ground"/><rect x="120" y="142" width="70" height="38" class="obj"/><text x="132" y="166" class="lbl-sm">m=3kg</text><circle cx="55" cy="120" r="9" fill="none" stroke="#334155" stroke-width="2"/><line x1="55" y1="129" x2="55" y2="155" stroke="#334155" stroke-width="2"/><line x1="55" y1="138" x2="118" y2="150" stroke="#334155" stroke-width="2"/><line x1="55" y1="155" x2="45" y2="178" stroke="#334155" stroke-width="2"/><line x1="55" y1="155" x2="66" y2="178" stroke="#334155" stroke-width="2"/>`,
+ finalAnswer:"Weight ↓, Normal ↑, Push → (applied), Friction ← (opposes motion). Four forces.",
+ rule:"pushed box on floor → 4 forces: weight, normal, applied, friction",
+ steps:[
+  {key:"a", prompt:`How many forces act on the box being pushed along the floor?`,
+   choices:[`4 (weight, normal, push, friction)`,`2 (push and weight)`,`3 (weight, normal, push)`], correct:0,
+   explain:`Weight (gravity), Normal (floor), Applied push, and Friction (it slides) = four forces.`,
+   hint:`It rests on a surface AND it slides AND it's pushed AND gravity acts.`, add:``},
+  {key:"b", prompt:`Draw the WEIGHT.`,
+   choices:[`From the centre, straight down`,`Upwards`,`To the right`], correct:0,
+   explain:`Weight acts from the centre, straight down.`,
+   hint:`Always down.`,
+   add:`<line x1="155" y1="161" x2="155" y2="208" class="vec vec-w" marker-end="url(#ahW)"/><text x="159" y="200" class="lab-w">W</text>`},
+  {key:"c", prompt:`Draw the NORMAL force.`,
+   choices:[`From the base, straight up (⊥ floor)`,`Down into the floor`,`To the left`], correct:0,
+   explain:`The floor pushes the box up, perpendicular to the floor.`,
+   hint:`Surface push = perpendicular, upward here.`,
+   add:`<line x1="155" y1="142" x2="155" y2="96" class="vec vec-n" marker-end="url(#ahN)"/><text x="159" y="108" class="lab-n">N</text>`},
+  {key:"d", prompt:`Draw the PUSH (applied force). The box is pushed to the right, so…`,
+   choices:[`Horizontal, pointing right`,`Pointing left`,`Pointing up`], correct:0,
+   explain:`The applied force points in the direction of the push — to the right.`,
+   hint:`Which way is it being pushed?`,
+   add:`<line x1="120" y1="158" x2="200" y2="158" class="vec vec-a" marker-end="url(#ahA)"/><text x="150" y="152" class="lab-a">F (push)</text>`},
+  {key:"e", prompt:`Draw the FRICTION. The box moves right, so friction points…`,
+   choices:[`Left, opposite to the motion`,`Right, with the motion`,`Up`], correct:0,
+   explain:`Friction always opposes motion. The box moves right, so friction acts to the left.`,
+   hint:`Friction fights the motion.`,
+   add:`<line x1="130" y1="180" x2="60" y2="180" class="vec vec-f" marker-end="url(#ahF)"/><text x="74" y="196" class="lab-f">f</text>`}
+ ]},
+
+/* =========================================================
+   PART 2 — FRICTION
+   ========================================================= */
+{type:"part", html:`🟣 PART 2 — FRICTION`},
+
+{type:"lesson", html:`<h3>📘 Lesson 5 — Friction</h3>
+<p>Friction resists one surface sliding over another. It happens because tiny <b>rough edges</b> of the two surfaces catch on each other. It is <b>always parallel to the surface and opposite to the motion</b>.</p>
+<div class="formula">Friction = μ × N</div>
+<ul>
+<li><b>N</b> = normal force · <b>μ</b> (mu) = how rough the two surfaces are (rougher → bigger μ → more friction).</li>
+<li>Friction does <b>NOT</b> depend on the contact (surface) area.</li>
+<li><b>Positive (good):</b> lets us walk &amp; bike (starts motion) and brake (stops motion).</li>
+<li><b>Negative (bad):</b> opposes wanted motion &amp; causes heat / energy loss.</li>
+<li><b>Strongest → weakest:</b> static &gt; sliding &gt; rolling &gt; fluid.</li>
+<li><b>Pushing vs pulling:</b> pushing down makes N = W + push → more friction; pulling up makes N = W − pull → less friction → it is <b>easier to pull</b>.</li>
+</ul>`},
+
+{type:"ex", num:"Fr1", topic:"Friction", title:"Friction basics", viewBox:"0 0 320 190",
+ given:`A block is sliding to the right across the floor. Answer the questions about friction.`,
+ svgBase:`<line x1="20" y1="150" x2="300" y2="150" class="ground"/><rect x="110" y="118" width="64" height="32" class="obj"/>`,
+ finalAnswer:"Friction = μ × N, parallel to the surface & opposite to motion; it doesn't depend on contact area.",
+ rule:"rougher surfaces → bigger μ → more friction",
+ steps:[
+  {key:"a", prompt:`Which way does friction act on the sliding block?`,
+   choices:[`Along the surface, OPPOSITE to the motion`,`In the same direction as the motion`,`Straight up`], correct:0,
+   explain:`Friction always acts along the surface, opposite to the way the object moves.`,
+   hint:`Friction fights the motion.`,
+   add:`<line x1="174" y1="132" x2="245" y2="132" class="vec vec-a" marker-end="url(#ahA)"/><text x="196" y="126" class="lab-a">motion →</text><line x1="110" y1="150" x2="52" y2="150" class="vec vec-f" marker-end="url(#ahF)"/><text x="60" y="168" class="lab-f">friction</text>`},
+  {key:"b", prompt:`What is the formula for friction?`,
+   choices:[`Friction = μ × N`,`Friction = μ + N`,`Friction = μ ÷ N`], correct:0,
+   explain:`Friction force = coefficient of friction (μ) × the normal force (N).`,
+   hint:`More normal force → more friction (multiply).`, add:``},
+  {key:"c", prompt:`Which thing does friction NOT depend on?`,
+   choices:[`The contact (surface) area`,`The normal force N`,`How rough the surfaces are`], correct:0,
+   explain:`Friction depends on N and on μ (roughness) — but NOT on the area of contact.`,
+   hint:`Two of these matter; one is a trick.`, add:``},
+  {key:"d", prompt:`Walking and braking use friction in a helpful way. This is…`,
+   choices:[`positive (desired) friction`,`negative friction`,`not friction at all`], correct:0,
+   explain:`Friction that starts motion (walking) or stops motion (braking) is positive/desired.`,
+   hint:`Helpful = positive.`, add:``}
+ ]},
+
+{type:"ex", num:"Fr2", topic:"Friction", title:"Types of friction (strongest → weakest)", viewBox:"0 0 340 170",
+ given:`Place each type of friction on the strength scale, from strongest to weakest.`,
+ svgBase:`<text x="170" y="26" text-anchor="middle" class="lbl">Friction strength scale</text><line x1="35" y1="62" x2="312" y2="62" stroke="#334155" stroke-width="3" marker-end="url(#ahK)"/><text x="30" y="84" class="lbl-sm">strong</text><text x="276" y="84" class="lbl-sm">weak</text>`,
+ finalAnswer:"Strongest → weakest:  static  >  sliding  >  rolling  >  fluid (e.g. air resistance).",
+ rule:"static is the strongest type; fluid is the weakest",
+ steps:[
+  {key:"a", prompt:`Which friction is STRONGEST — it acts before the object even starts to move?`,
+   choices:[`Static friction`,`Fluid friction`,`Rolling friction`], correct:0,
+   explain:`Static friction holds an object still and is the strongest type.`,
+   hint:`"Static" = not moving yet.`,
+   add:`<circle cx="55" cy="62" r="6" fill="#dc2626"/><text x="38" y="112" class="lab-w">static</text><text x="40" y="128" class="lbl-sm">strongest</text>`},
+  {key:"b", prompt:`Once moving, a box DRAGGED flat across the floor has…`,
+   choices:[`Sliding friction`,`Static friction`,`No friction`], correct:0,
+   explain:`A flat object dragged along has sliding (kinetic) friction — weaker than static.`,
+   hint:`Dragging flat = sliding.`,
+   add:`<circle cx="135" cy="62" r="6" fill="#ea580c"/><text x="118" y="112" class="lab-a">sliding</text>`},
+  {key:"c", prompt:`A ball or a wheel that ROLLS has a smaller…`,
+   choices:[`Rolling friction`,`Static friction`,`Sliding friction`], correct:0,
+   explain:`Rolling friction (wheels, balls) is smaller than sliding — that's why wheels are useful!`,
+   hint:`Wheels roll easily.`,
+   add:`<circle cx="215" cy="62" r="6" fill="#16a34a"/><text x="196" y="112" class="lab-g">rolling</text>`},
+  {key:"d", prompt:`The WEAKEST type — e.g. air resistance as you move through a fluid — is…`,
+   choices:[`Fluid friction`,`Static friction`,`Sliding friction`], correct:0,
+   explain:`Fluid friction (air/water resistance) is the weakest type. Full order: static > sliding > rolling > fluid.`,
+   hint:`Air resistance is an example.`,
+   add:`<circle cx="290" cy="62" r="6" fill="#2563eb"/><text x="276" y="112" class="lab-t">fluid</text>`}
+ ]},
+
+{type:"ex", num:"Fr3", topic:"Friction", title:"Pushing vs pulling", viewBox:"0 0 340 200",
+ given:`Compare pushing a box (force slanted DOWN) with pulling it (force slanted UP). Which is easier?`,
+ svgBase:`<line x1="20" y1="160" x2="320" y2="160" class="ground"/><rect x="55" y="128" width="60" height="32" class="obj"/><rect x="225" y="128" width="60" height="32" class="obj"/><text x="66" y="182" class="lbl-sm">PUSH</text><text x="240" y="182" class="lbl-sm">PULL</text>`,
+ finalAnswer:"Pushing presses the box down → bigger N → more friction. Pulling lifts a little → smaller N → less friction. It is easier to PULL.",
+ rule:"Friction = μN, so less normal force → less friction",
+ steps:[
+  {key:"a", prompt:`When you PUSH with a force slanted downward, the normal force N becomes…`,
+   choices:[`bigger (the push presses the box down)`,`smaller`,`exactly zero`], correct:0,
+   explain:`A downward-slanted push adds to the weight, so the ground pushes back harder → N is bigger.`,
+   hint:`Pushing down presses the box into the floor.`,
+   add:`<line x1="34" y1="106" x2="76" y2="146" class="vec vec-a" marker-end="url(#ahA)"/><text x="18" y="102" class="lab-a">push</text><line x1="85" y1="128" x2="85" y2="74" class="vec vec-n" marker-end="url(#ahN)"/><text x="89" y="90" class="lab-n">N (big)</text>`},
+  {key:"b", prompt:`A bigger normal force N means the friction is…`,
+   choices:[`bigger (Friction = μ × N)`,`smaller`,`zero`], correct:0,
+   explain:`Since Friction = μ × N, a bigger N gives a bigger friction force.`,
+   hint:`Look at the formula.`, add:``},
+  {key:"c", prompt:`When you PULL with a force slanted upward, the normal force N becomes…`,
+   choices:[`smaller (the pull lifts the box a little)`,`bigger`,`the same`], correct:0,
+   explain:`An upward-slanted pull lifts the box slightly, so the ground pushes back less → N is smaller → less friction.`,
+   hint:`Pulling up takes some weight off the floor.`,
+   add:`<line x1="282" y1="134" x2="320" y2="104" class="vec vec-a" marker-end="url(#ahA)"/><text x="296" y="100" class="lab-a">pull</text><line x1="255" y1="128" x2="255" y2="96" class="vec vec-n" marker-end="url(#ahN)"/><text x="259" y="112" class="lab-n">N (small)</text>`},
+  {key:"d", prompt:`So which is easier — pushing or pulling the box?`,
+   choices:[`Pulling (smaller N → less friction)`,`Pushing`,`They are exactly equal`], correct:0,
+   explain:`Pulling gives a smaller normal force, so less friction — it's easier to pull than to push.`,
+   hint:`Less friction = easier.`, add:``}
+ ]},
+
+/* =========================================================
+   PART 3 — GRAVITATION & FALLING
+   ========================================================= */
+{type:"part", html:`🟣 PART 3 — GRAVITATION &amp; FALLING`},
+
+{type:"lesson", html:`<h3>📗 Lesson 6 — Gravitational force</h3>
+<p>Gravity is a force of <b>attraction</b> between any two objects that have mass (it acts at a distance).</p>
+<ul>
+<li>The <b>bigger the mass</b>, the bigger the gravitational force.</li>
+<li>The <b>bigger the distance</b>, the smaller the gravitational force (inversely proportional to distance).</li>
+<li>Earth has a huge mass → strong gravity → things weigh more on Earth than on the Moon.</li>
+<li>The Sun is far bigger than Earth, but it is very far away — and gravity weakens with distance — so on us the Earth's pull wins.</li>
+</ul>`},
+
+{type:"ex", num:"G1", topic:"Gravitation", title:"Gravitational force", viewBox:"0 0 320 180",
+ given:`Think about how mass and distance change the pull of gravity between two objects.`,
+ svgBase:`<circle cx="88" cy="100" r="46" fill="#bfdbfe" stroke="#2563eb" stroke-width="2"/><text x="68" y="105" class="lbl">Earth</text><circle cx="262" cy="100" r="15" fill="#fde68a" stroke="#92400e" stroke-width="2"/><text x="246" y="136" class="lbl-sm">object</text>`,
+ finalAnswer:"Gravity attracts masses; more mass → more pull; more distance → less pull. Earth's big mass → we weigh more than on the Moon.",
+ rule:"gravity grows with mass, and weakens with distance",
+ steps:[
+  {key:"a", prompt:`Gravitational force between two masses is a force of…`,
+   choices:[`attraction (it pulls them together)`,`repulsion (it pushes them apart)`,`contact only`], correct:0,
+   explain:`Gravity always attracts — it pulls masses toward each other.`,
+   hint:`Does gravity pull things together or push them apart?`,
+   add:`<line x1="205" y1="92" x2="150" y2="92" class="vec vec-g" marker-end="url(#ahG)"/><line x1="148" y1="108" x2="202" y2="108" class="vec vec-g" marker-end="url(#ahG)"/><text x="158" y="84" class="lab-g">attract</text>`},
+  {key:"b", prompt:`If an object's MASS is bigger, its gravitational pull is…`,
+   choices:[`bigger`,`smaller`,`zero`], correct:0,
+   explain:`More mass means more gravitational force. That's why planets pull harder than pebbles.`,
+   hint:`Heavier objects pull harder.`, add:``},
+  {key:"c", prompt:`If the two objects are moved FURTHER apart, the force between them is…`,
+   choices:[`smaller`,`bigger`,`unchanged`], correct:0,
+   explain:`Gravity gets weaker with distance (inversely proportional to distance).`,
+   hint:`Further away = weaker pull.`,
+   add:`<line x1="138" y1="150" x2="246" y2="150" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 4"/><text x="150" y="168" class="lbl-sm">more distance → less pull</text>`},
+  {key:"d", prompt:`Why do we weigh more on Earth than on the Moon?`,
+   choices:[`Earth has much more mass → stronger gravity`,`Earth is colder`,`The Moon has more mass`], correct:0,
+   explain:`Earth's mass is far larger than the Moon's, so its gravity is stronger and our weight is greater.`,
+   hint:`Which has more mass, Earth or Moon?`, add:``}
+ ]},
+
+{type:"lesson", html:`<h3>📙 Lesson 7 — Air resistance &amp; terminal velocity</h3>
+<p>Air resistance <b>R</b> is the fluid friction the air exerts on a moving object.</p>
+<ul>
+<li>R depends on the object's <b>area</b>, <b>speed</b> and <b>texture</b> — <b>NOT</b> on its mass.</li>
+<li>As an object falls, R grows until <b>R = W</b>. Then acceleration = 0 and the speed stays constant — the <b>terminal velocity</b>.</li>
+<li>Heavy vs light: the heavier object reaches terminal velocity later, keeps speeding up longer, and hits the ground first.</li>
+</ul>`},
+
+{type:"ex", num:"G2", topic:"Gravitation", title:"Air resistance & terminal velocity", viewBox:"0 0 260 200",
+ given:`An object falls through the air. Weight (W) pulls it down; air resistance (R) pushes up.`,
+ svgBase:`<circle cx="120" cy="58" r="16" fill="#fde68a" stroke="#92400e" stroke-width="2"/><line x1="120" y1="74" x2="120" y2="150" class="vec vec-w" marker-end="url(#ahW)"/><text x="126" y="120" class="lab-w">W</text>`,
+ finalAnswer:"R grows with speed/area/texture (not mass). When R = W, acceleration = 0 → terminal velocity. The heavier object lands first.",
+ rule:"terminal velocity is reached when R = W (a = 0)",
+ steps:[
+  {key:"a", prompt:`Air resistance R depends on all of these EXCEPT…`,
+   choices:[`the object's mass`,`the object's area`,`the object's speed`], correct:0,
+   explain:`R depends on area, speed and texture — but NOT on mass.`,
+   hint:`Two are real, one is the odd one out.`,
+   add:`<line x1="120" y1="46" x2="120" y2="26" class="vec vec-t" marker-end="url(#ahT)"/><text x="126" y="36" class="lab-t">R</text>`},
+  {key:"b", prompt:`As the object falls faster, the air resistance R…`,
+   choices:[`increases`,`decreases`,`stays zero`], correct:0,
+   explain:`The faster it moves, the more air it hits, so R increases.`,
+   hint:`Faster → more air pushing back.`,
+   add:`<line x1="145" y1="60" x2="145" y2="22" class="vec vec-t" marker-end="url(#ahT)"/><text x="150" y="40" class="lab-t">R grows</text>`},
+  {key:"c", prompt:`Air resistance grows until R = W (weight). The acceleration then becomes…`,
+   choices:[`zero → constant speed (terminal velocity)`,`bigger and bigger`,`negative forever`], correct:0,
+   explain:`When the up force R equals the down force W, the forces balance → a = 0 → constant speed = terminal velocity.`,
+   hint:`Balanced forces → no acceleration.`,
+   add:`<text x="60" y="180" class="lbl">R = W  →  a = 0  →  terminal velocity</text>`},
+  {key:"d", prompt:`A heavy and a light object fall together. Which reaches the ground first?`,
+   choices:[`the heavy one`,`the light one`,`exactly together`], correct:0,
+   explain:`The light object reaches terminal velocity sooner and stops speeding up; the heavy one keeps accelerating, so it lands first.`,
+   hint:`Which one keeps speeding up for longer?`, add:``}
+ ]},
+
+{type:"lesson", html:`<h3>📒 Lesson 8 — Gravitational Potential Energy (GPE)</h3>
+<p>GPE is the energy stored in an object because of its <b>height</b> above a reference level (e.g. the ground).</p>
+<div class="formula">GPE = m × g × h</div>
+<ul>
+<li><b>m</b> = mass (kg) · <b>g</b> = 10 m/s² · <b>h</b> = height (m) · GPE is in Joules (J)</li>
+<li>As something falls, GPE changes into <b>kinetic energy</b> (movement) — it speeds up.</li>
+<li>A parachutist: falls &amp; speeds up → terminal velocity 1 → parachute opens (area↑ → R↑) → slows to a safe terminal velocity 2.</li>
+</ul>`},
+
+{type:"ex", num:"G3", topic:"Gravitation", title:"GPE & the parachutist", viewBox:"0 0 320 200",
+ given:`Work out gravitational potential energy and what happens to a falling parachutist's energy.`,
+ svgBase:`<line x1="20" y1="172" x2="300" y2="172" class="ground"/><line x1="70" y1="172" x2="70" y2="48" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 4"/><rect x="56" y="34" width="30" height="20" class="obj"/><text x="40" y="118" class="dim">h</text>`,
+ finalAnswer:"GPE = m × g × h. Falling turns GPE into kinetic energy; opening the parachute raises air resistance → a slower, safe terminal velocity.",
+ rule:"GPE = m·g·h; as it falls, GPE → kinetic energy",
+ steps:[
+  {key:"a", prompt:`The energy stored in an object because of its HEIGHT is called…`,
+   choices:[`gravitational potential energy (GPE)`,`kinetic energy`,`heat energy`], correct:0,
+   explain:`Energy stored due to height is gravitational potential energy.`,
+   hint:`"Potential" = stored, ready to be used.`,
+   add:`<text x="92" y="48" class="lbl-sm">GPE stored here</text>`},
+  {key:"b", prompt:`The formula for GPE is…`,
+   choices:[`GPE = m × g × h`,`GPE = m × g`,`GPE = m + g + h`], correct:0,
+   explain:`GPE = mass × gravity × height.`,
+   hint:`It uses mass, gravity AND height.`, add:``},
+  {key:"c", prompt:`A 2 kg book sits 5 m high (g = 10). Its GPE = ?`,
+   choices:[`100 J`,`20 J`,`7 J`], correct:0,
+   explain:`GPE = m × g × h = 2 × 10 × 5 = 100 J.`,
+   hint:`2 × 10 × 5 = ?`, add:``},
+  {key:"d", prompt:`As a parachutist falls, their GPE mostly changes into…`,
+   choices:[`kinetic energy → they speed up`,`sound energy`,`light energy`], correct:0,
+   explain:`Falling converts GPE into kinetic energy (movement), so the parachutist speeds up.`,
+   hint:`Falling = moving faster.`,
+   add:`<line x1="71" y1="56" x2="71" y2="150" class="vec vec-w" marker-end="url(#ahW)"/><text x="78" y="120" class="lab-w">GPE → KE</text>`},
+  {key:"e", prompt:`When the parachute opens, the area increases, so air resistance increases and the parachutist…`,
+   choices:[`slows down to a safer terminal velocity`,`speeds up even more`,`stops instantly`], correct:0,
+   explain:`A bigger area means much more air resistance, so the parachutist decelerates to a slow, safe terminal velocity for landing.`,
+   hint:`Big parachute = lots of air resistance.`,
+   add:`<path d="M150,70 a40,40 0 0,1 80,0" fill="#fca5a5" stroke="#dc2626" stroke-width="1.5"/><line x1="153" y1="70" x2="188" y2="105" stroke="#334155" stroke-width="1"/><line x1="227" y1="70" x2="192" y2="105" stroke="#334155" stroke-width="1"/><circle cx="190" cy="112" r="6" fill="#1e293b"/><text x="200" y="120" class="lbl-sm">R ↑ → slows</text>`}
+ ]},
+
+/* =========================================================
+   PART 4 — ELECTRICITY: CHARGES & BASICS
+   ========================================================= */
+{type:"part", html:`🟣 PART 4 — ELECTRICITY: CHARGES &amp; BASICS`},
+
+{type:"lesson", html:`<h3>📘 Lesson 9 — Conductors, insulators &amp; charge</h3>
+<ul>
+<li><b>Conductor:</b> lets electric current pass through (metals — copper, iron…).</li>
+<li><b>Insulator:</b> does NOT let current pass (plastic, glass, rubber, wood).</li>
+<li><b>Electric charge:</b> protons are <b>positive (+)</b>, electrons are <b>negative (−)</b>.</li>
+<li><b>Law of charges:</b> <b>like charges repel</b>, <b>unlike charges attract</b>.</li>
+</ul>`},
+
+{type:"ex", num:"E1", topic:"Electricity", title:"Conductors & insulators", viewBox:"0 0 320 170",
+ given:`Decide which materials let current pass (conductors) and which block it (insulators).`,
+ svgBase:`<rect x="60" y="86" width="200" height="34" rx="17" fill="#fcd34d" stroke="#92400e" stroke-width="2"/><rect x="60" y="97" width="200" height="12" fill="#b45309"/><text x="150" y="150" text-anchor="middle" class="lbl-sm">an electric wire</text>`,
+ finalAnswer:"Conductors (metals) let current pass; insulators (plastic, glass, rubber, wood) block it.",
+ rule:"metals conduct; plastic, glass, rubber & wood insulate",
+ steps:[
+  {key:"a", prompt:`A conductor is a material that…`,
+   choices:[`lets electric current pass through it`,`blocks electric current`,`makes its own current`], correct:0,
+   explain:`A conductor allows electric current to flow through it.`,
+   hint:`"Conduct" = let it through.`,
+   add:`<text x="118" y="106" class="lbl-sm" fill="#fff">copper = conductor</text>`},
+  {key:"b", prompt:`Which of these is a CONDUCTOR?`,
+   choices:[`a metal spoon`,`a plastic ruler`,`a glass bottle`], correct:0,
+   explain:`Metals like the metal spoon are good conductors.`,
+   hint:`Which one is a metal?`, add:``},
+  {key:"c", prompt:`Which of these is an INSULATOR?`,
+   choices:[`rubber`,`copper wire`,`an iron nail`], correct:0,
+   explain:`Rubber is an insulator. Copper and iron are metals (conductors).`,
+   hint:`Which one is NOT a metal?`, add:``},
+  {key:"d", prompt:`Why is the wire covered in plastic?`,
+   choices:[`plastic is an insulator → safe to touch`,`plastic conducts better than copper`,`only for the colour`], correct:0,
+   explain:`The plastic coat is an insulator, so the current stays in the copper and the wire is safe to hold.`,
+   hint:`What does the plastic stop from escaping?`,
+   add:`<text x="74" y="78" class="lbl-sm">plastic coat = insulator</text>`}
+ ]},
+
+{type:"ex", num:"E2", topic:"Electricity", title:"Electric charge & the law of charges", viewBox:"0 0 260 200",
+ given:`Protons are positive (+), electrons are negative (−). Work out how charges behave near each other.`,
+ finalAnswer:"Protons +, electrons −. LIKE charges repel; UNLIKE charges attract.",
+ rule:"like charges repel · unlike charges attract",
+ steps:[
+  {key:"a", prompt:`In an atom, protons carry a ___ charge and electrons carry a ___ charge.`,
+   choices:[`positive (+) ; negative (−)`,`negative (−) ; positive (+)`,`both positive`], correct:0,
+   explain:`Protons are positive (+) and electrons are negative (−).`,
+   hint:`Electrons are the negative ones.`,
+   add:`<circle cx="80" cy="45" r="15" fill="#fecaca" stroke="#dc2626" stroke-width="2"/><text x="74" y="51" class="lbl" fill="#dc2626">+</text><text x="100" y="50" class="lbl-sm">proton</text><circle cx="80" cy="80" r="15" fill="#bfdbfe" stroke="#2563eb" stroke-width="2"/><text x="74" y="86" class="lbl" fill="#2563eb">−</text><text x="100" y="85" class="lbl-sm">electron</text>`},
+  {key:"b", prompt:`Two NEGATIVE charges placed near each other will…`,
+   choices:[`repel (push apart)`,`attract (pull together)`,`do nothing`], correct:0,
+   explain:`They are the same (like) charges, so they repel — they push apart.`,
+   hint:`Same signs… push or pull?`,
+   add:`<circle cx="70" cy="130" r="15" fill="#bfdbfe" stroke="#2563eb" stroke-width="2"/><text x="64" y="136" class="lbl" fill="#2563eb">−</text><circle cx="150" cy="130" r="15" fill="#bfdbfe" stroke="#2563eb" stroke-width="2"/><text x="144" y="136" class="lbl" fill="#2563eb">−</text><line x1="48" y1="130" x2="28" y2="130" class="vec" stroke="#334155" marker-end="url(#ahK)"/><line x1="172" y1="130" x2="192" y2="130" class="vec" stroke="#334155" marker-end="url(#ahK)"/><text x="86" y="160" class="lbl-sm">repel</text>`},
+  {key:"c", prompt:`A POSITIVE charge and a NEGATIVE charge will…`,
+   choices:[`attract (pull together)`,`repel (push apart)`,`explode`], correct:0,
+   explain:`They are different (unlike) charges, so they attract — they pull together.`,
+   hint:`Opposite signs… push or pull?`,
+   add:`<circle cx="205" cy="80" r="15" fill="#fecaca" stroke="#dc2626" stroke-width="2"/><text x="199" y="86" class="lbl" fill="#dc2626">+</text><circle cx="205" cy="135" r="15" fill="#bfdbfe" stroke="#2563eb" stroke-width="2"/><text x="199" y="141" class="lbl" fill="#2563eb">−</text><line x1="205" y1="100" x2="205" y2="112" class="vec" stroke="#334155" marker-end="url(#ahK)"/><line x1="205" y1="115" x2="205" y2="103" class="vec" stroke="#334155" marker-end="url(#ahK)"/><text x="214" y="112" class="lbl-sm">attract</text>`},
+  {key:"d", prompt:`The law of electric charges says: like charges ___ and unlike charges ___.`,
+   choices:[`repel ; attract`,`attract ; repel`,`both repel`], correct:0,
+   explain:`Like (same) charges repel; unlike (opposite) charges attract.`,
+   hint:`Same pushes away; opposite pulls together.`, add:``}
+ ]},
+
+{type:"ex", num:"E3", topic:"Electricity", title:"Static vs current electricity", viewBox:"0 0 320 170",
+ given:`There are two kinds of electricity: static (charges build up) and current (charges flow).`,
+ finalAnswer:"Static = charges build up in one place; Current = charges flow from place to place.",
+ rule:"static = build-up · current = flow",
+ steps:[
+  {key:"a", prompt:`Rubbing a comb on hair so electrons build up in one place is…`,
+   choices:[`static electricity`,`current electricity`,`a battery`], correct:0,
+   explain:`Charges that build up and stay in one place are static electricity.`,
+   hint:`Nothing is flowing — it builds up.`,
+   add:`<rect x="40" y="60" width="60" height="14" rx="3" fill="#94a3b8" stroke="#334155"/><circle cx="55" cy="48" r="5" fill="#fecaca" stroke="#dc2626"/><circle cx="72" cy="44" r="5" fill="#fecaca" stroke="#dc2626"/><circle cx="89" cy="48" r="5" fill="#fecaca" stroke="#dc2626"/><text x="34" y="98" class="lbl-sm">static: charges build up</text>`},
+  {key:"b", prompt:`Electrons flowing through a wire from a battery to a bulb is…`,
+   choices:[`current electricity`,`static electricity`,`an insulator`], correct:0,
+   explain:`Charges that flow along a wire make an electric current.`,
+   hint:`Flowing = current.`,
+   add:`<line x1="190" y1="70" x2="280" y2="70" class="wire"/><line x1="210" y1="70" x2="235" y2="70" class="vec" stroke="#2563eb" marker-end="url(#ahT)"/><circle cx="290" cy="70" r="12" class="comp"/><line x1="282" y1="62" x2="298" y2="78" class="comp"/><line x1="298" y1="62" x2="282" y2="78" class="comp"/><text x="186" y="98" class="lbl-sm">current: charges flow</text>`},
+  {key:"c", prompt:`Static electricity is a build-up of charges in ___ ; current electricity is the ___ of charges.`,
+   choices:[`one place ; flow`,`a wire ; storage`,`a battery ; build-up`], correct:0,
+   explain:`Static = build-up in one place; current = flow from one place to another.`,
+   hint:`One stays put, one moves.`, add:``}
+ ]},
+
+{type:"ex", num:"E4", topic:"Electricity", title:"The cell & the battery", viewBox:"0 0 300 160",
+ given:`A cell is a store of energy for a circuit. Learn the cell symbol and what a battery is.`,
+ finalAnswer:"A cell turns chemical → electrical energy; 2+ cells = a battery. Long line = +, short thick line = −.",
+ rule:"cell symbol: long line = + , short line = −",
+ steps:[
+  {key:"a", prompt:`A cell stores ___ energy and changes it into ___ energy when connected.`,
+   choices:[`chemical ; electrical`,`electrical ; chemical`,`heat ; light`], correct:0,
+   explain:`A cell stores chemical energy and converts it to electrical energy in a circuit.`,
+   hint:`Inside a battery there are chemicals.`,
+   add:`<text x="60" y="40" class="lbl-sm">cell: chemical → electrical energy</text>`},
+  {key:"b", prompt:`When two or more cells are joined together, we call it a…`,
+   choices:[`battery`,`resistor`,`switch`], correct:0,
+   explain:`Two or more cells together make a battery.`,
+   hint:`Two cells = a ___.`,
+   add:`<line x1="100" y1="70" x2="100" y2="102" class="comp"/><line x1="112" y1="78" x2="112" y2="94" class="comp" stroke-width="4.5"/><line x1="124" y1="70" x2="124" y2="102" class="comp"/><line x1="136" y1="78" x2="136" y2="94" class="comp" stroke-width="4.5"/><text x="88" y="124" class="lbl-sm">battery (2 cells)</text>`},
+  {key:"c", prompt:`On the cell symbol, the LONGER thin line is the ___ terminal.`,
+   choices:[`positive (+)`,`negative (−)`,`neutral`], correct:0,
+   explain:`The long thin line is the + terminal; the short thick line is the − terminal.`,
+   hint:`Long line = the "plus" side.`,
+   add:`<line x1="215" y1="68" x2="215" y2="104" class="comp"/><line x1="230" y1="78" x2="230" y2="94" class="comp" stroke-width="4.5"/><text x="208" y="62" class="lbl" fill="#dc2626">+</text><text x="226" y="120" class="lbl" fill="#2563eb">−</text><text x="190" y="138" class="lbl-sm">long = +, short = −</text>`}
+ ]},
+
+/* =========================================================
+   PART 5 — CIRCUITS
+   ========================================================= */
+{type:"part", html:`🟣 PART 5 — CIRCUITS, VOLTAGE &amp; CURRENT`},
+
+{type:"lesson", html:`<h3>📗 Lesson 10 — Simple circuits &amp; symbols</h3>
+<p>A simple circuit needs a <b>cell</b> (power), <b>connecting wires</b> (path), a <b>switch</b> (control) and a <b>lamp</b> (device).</p>
+<ul>
+<li><b>Switch closed</b> → a continuous metal path → current flows → lamp lights.</li>
+<li><b>Switch open</b> → a break in the path → no current → lamp off.</li>
+</ul>
+<p>Components are drawn with symbols: cell, battery, switch, lamp, ammeter (Ⓐ), voltmeter (Ⓥ), motor (Ⓜ), resistor (▭).</p>`},
+
+{type:"ex", num:"E5", topic:"Circuits", title:"Simple circuit — open vs closed switch", viewBox:"0 0 320 220",
+ given:`A circuit has a cell, a lamp and a switch joined by wires. The switch is drawn OPEN.`,
+ svgBase:`<line x1="60" y1="55" x2="135" y2="55" class="wire"/><line x1="150" y1="43" x2="150" y2="67" class="comp"/><line x1="166" y1="49" x2="166" y2="61" class="comp" stroke-width="4.5"/><line x1="180" y1="55" x2="255" y2="55" class="wire"/><line x1="255" y1="55" x2="255" y2="96" class="wire"/><circle cx="255" cy="112" r="16" class="comp"/><line x1="244" y1="101" x2="266" y2="123" class="comp"/><line x1="266" y1="101" x2="244" y2="123" class="comp"/><line x1="255" y1="128" x2="255" y2="175" class="wire"/><line x1="255" y1="175" x2="180" y2="175" class="wire"/><circle cx="180" cy="175" r="2.5" fill="#1e293b"/><circle cx="128" cy="175" r="2.5" fill="#1e293b"/><line x1="128" y1="175" x2="60" y2="175" class="wire"/><line x1="60" y1="175" x2="60" y2="55" class="wire"/><text x="124" y="34" class="lbl-sm">cell</text><text x="274" y="116" class="lbl-sm">lamp</text><text x="150" y="200" class="lbl-sm">switch</text>`,
+ finalAnswer:"Circuit = cell + wires + switch + lamp. Open switch → no current → lamp off. Closed switch → current flows → lamp on.",
+ rule:"a closed switch makes a complete path so current can flow",
+ steps:[
+  {key:"a", prompt:`Which components make this simple circuit?`,
+   choices:[`a cell, wires, a switch and a lamp`,`only a lamp`,`a cell and some water`], correct:0,
+   explain:`A simple circuit = a power source (cell), connecting wires, a switch and a device (lamp).`,
+   hint:`Look at the labels on the diagram.`, add:``},
+  {key:"b", prompt:`With the switch OPEN (as drawn), is there a path for the current?`,
+   choices:[`No — the gap breaks the circuit, so the lamp is off`,`Yes — the lamp lights`,`Only half lights`], correct:0,
+   explain:`An open switch leaves a gap, so the current cannot flow and the lamp stays off.`,
+   hint:`There's a gap at the switch.`,
+   add:`<line x1="180" y1="175" x2="138" y2="158" class="comp"/><line x1="128" y1="175" x2="180" y2="175" stroke="#dc2626" stroke-width="2" stroke-dasharray="3 3"/><text x="108" y="152" class="lab-w">open → no current ✗</text>`},
+  {key:"c", prompt:`Now we CLOSE the switch. What happens?`, clear:true,
+   choices:[`a continuous path forms → current flows → the lamp lights`,`nothing changes`,`the cell breaks`], correct:0,
+   explain:`Closing the switch completes the metal path, so current flows all the way round and the lamp lights up.`,
+   hint:`No more gap = complete loop.`,
+   add:`<line x1="128" y1="175" x2="180" y2="175" class="wire" stroke="#16a34a" stroke-width="3"/><circle cx="255" cy="112" r="23" fill="none" stroke="#facc15" stroke-width="3"/><line x1="98" y1="55" x2="118" y2="55" class="vec" stroke="#2563eb" marker-end="url(#ahT)"/><text x="116" y="150" class="lab-g">lamp ON ✓</text>`}
+ ]},
+
+{type:"ex", num:"E6", topic:"Circuits", title:"Circuit-diagram symbols", viewBox:"0 0 360 150",
+ given:`In circuit diagrams, each component has a symbol. Identify each one as it is drawn.`,
+ finalAnswer:"cell ⊣⊢ · lamp ⊗ · switch · ammeter Ⓐ (current) · voltmeter Ⓥ (voltage) · motor Ⓜ · resistor ▭",
+ rule:"Ⓐ ammeter measures current · Ⓥ voltmeter measures voltage",
+ steps:[
+  {key:"a", prompt:`What is this symbol?`,
+   choices:[`a cell`,`a lamp`,`a switch`], correct:0,
+   explain:`Two lines (one long +, one short −) = a cell.`, hint:`Long line and short line.`,
+   add:`<line x1="30" y1="70" x2="40" y2="70" class="comp"/><line x1="40" y1="58" x2="40" y2="82" class="comp"/><line x1="50" y1="64" x2="50" y2="76" class="comp" stroke-width="4.5"/><line x1="50" y1="70" x2="60" y2="70" class="comp"/><text x="34" y="106" class="lbl-sm">cell</text>`},
+  {key:"b", prompt:`And this circle with a cross?`,
+   choices:[`a lamp`,`a battery`,`a motor`], correct:0,
+   explain:`A circle with an X is the symbol for a lamp.`, hint:`It lights up.`,
+   add:`<line x1="92" y1="70" x2="104" y2="70" class="comp"/><circle cx="118" cy="70" r="14" class="comp"/><line x1="108" y1="60" x2="128" y2="80" class="comp"/><line x1="128" y1="60" x2="108" y2="80" class="comp"/><line x1="132" y1="70" x2="144" y2="70" class="comp"/><text x="104" y="106" class="lbl-sm">lamp</text>`},
+  {key:"c", prompt:`This one with a little lever?`,
+   choices:[`a switch`,`a resistor`,`a cell`], correct:0,
+   explain:`The lever that opens/closes the gap is a switch.`, hint:`It opens and closes.`,
+   add:`<line x1="166" y1="70" x2="182" y2="70" class="comp"/><circle cx="182" cy="70" r="2.5" fill="#1e293b"/><line x1="182" y1="70" x2="204" y2="58" class="comp"/><circle cx="208" cy="70" r="2.5" fill="#1e293b"/><line x1="208" y1="70" x2="220" y2="70" class="comp"/><text x="180" y="106" class="lbl-sm">switch</text>`},
+  {key:"d", prompt:`A circle with an "A". What is it and what does it measure?`,
+   choices:[`an ammeter — measures current`,`a voltmeter — measures voltage`,`a motor`], correct:0,
+   explain:`Ⓐ is an ammeter; it measures the current (in Amperes).`, hint:`A = Amperes = current.`,
+   add:`<line x1="244" y1="70" x2="252" y2="70" class="comp"/><circle cx="266" cy="70" r="14" class="comp"/><text x="261" y="75" class="lbl">A</text><line x1="280" y1="70" x2="288" y2="70" class="comp"/><text x="248" y="106" class="lbl-sm">ammeter</text>`},
+  {key:"e", prompt:`A circle with a "V". What is it and what does it measure?`,
+   choices:[`a voltmeter — measures voltage`,`an ammeter — measures current`,`a lamp`], correct:0,
+   explain:`Ⓥ is a voltmeter; it measures the voltage (in Volts).`, hint:`V = Volts = voltage.`,
+   add:`<circle cx="326" cy="70" r="14" class="comp"/><text x="321" y="75" class="lbl">V</text><text x="304" y="106" class="lbl-sm">voltmeter</text>`}
+ ]},
+
+{type:"ex", num:"E6b", topic:"Circuits", title:"More symbols — battery, resistor, motor", viewBox:"0 0 300 145",
+ given:`Three more circuit symbols from your notes. Identify each one as it is drawn.`,
+ finalAnswer:"battery (two or more cells), resistor (▭ — limits the current), motor Ⓜ (turns electricity into movement).",
+ rule:"battery = 2+ cells · resistor limits current · motor makes movement",
+ steps:[
+  {key:"a", prompt:`What is this symbol (several long/short lines joined together)?`,
+   choices:[`a battery (two or more cells)`,`a single cell`,`a resistor`], correct:0,
+   explain:`Several cells drawn together make a battery.`, hint:`More than one cell joined up.`,
+   add:`<line x1="28" y1="65" x2="40" y2="65" class="comp"/><line x1="40" y1="52" x2="40" y2="78" class="comp"/><line x1="50" y1="59" x2="50" y2="71" class="comp" stroke-width="4.5"/><line x1="60" y1="52" x2="60" y2="78" class="comp"/><line x1="70" y1="59" x2="70" y2="71" class="comp" stroke-width="4.5"/><line x1="70" y1="65" x2="82" y2="65" class="comp"/><text x="36" y="104" class="lbl-sm">battery</text>`},
+  {key:"b", prompt:`What is this rectangle drawn in the wire?`,
+   choices:[`a resistor (it limits the current)`,`a battery`,`a lamp`], correct:0,
+   explain:`A plain rectangle is a resistor; it resists/limits how much current flows.`, hint:`A little box sitting on the wire.`,
+   add:`<line x1="110" y1="65" x2="128" y2="65" class="comp"/><rect x="128" y="56" width="44" height="18" class="comp"/><line x1="172" y1="65" x2="190" y2="65" class="comp"/><text x="128" y="104" class="lbl-sm">resistor</text>`},
+  {key:"c", prompt:`What is this circle with an "M" inside?`,
+   choices:[`a motor (turns electricity into movement)`,`an ammeter`,`a voltmeter`], correct:0,
+   explain:`Ⓜ is a motor; it changes electrical energy into movement (it spins).`, hint:`M is for motor.`,
+   add:`<line x1="210" y1="65" x2="224" y2="65" class="comp"/><circle cx="240" cy="65" r="15" class="comp"/><text x="234" y="70" class="lbl">M</text><line x1="256" y1="65" x2="270" y2="65" class="comp"/><text x="222" y="104" class="lbl-sm">motor</text>`}
+ ]},
+
+{type:"lesson", html:`<h3>📙 Lesson 11 — Voltage &amp; current (the water analogy)</h3>
+<ul>
+<li><b>Voltage (U)</b> is the <b>push/force</b> that drives charges around a circuit. Unit: <b>Volt (V)</b>. Measured by a <b>voltmeter</b> connected in <b>parallel</b>.</li>
+<li><b>Current (I)</b> is the <b>flow of electrons</b>. Unit: <b>Ampere (A)</b>. Measured by an <b>ammeter</b> connected in <b>series</b>.</li>
+<li>Electrons flow from <b>− to +</b>; the <b>conventional</b> current is drawn from <b>+ to −</b>.</li>
+<li><b>Water analogy:</b> the pump = voltage source, the pipes = wires, the valve = switch, the narrow wheel = resistor/lamp.</li>
+</ul>`},
+
+{type:"ex", num:"E7", topic:"Circuits", title:"Voltage (U)", viewBox:"0 0 300 215",
+ given:`Voltage is the push that drives the charges. Learn its symbol, unit, and how to measure it.`,
+ svgBase:`<line x1="60" y1="50" x2="130" y2="50" class="wire"/><line x1="145" y1="40" x2="145" y2="60" class="comp"/><line x1="158" y1="46" x2="158" y2="54" class="comp" stroke-width="4.5"/><line x1="170" y1="50" x2="240" y2="50" class="wire"/><line x1="240" y1="50" x2="240" y2="150" class="wire"/><line x1="240" y1="150" x2="175" y2="150" class="wire"/><circle cx="160" cy="150" r="15" class="comp"/><line x1="150" y1="140" x2="170" y2="160" class="comp"/><line x1="170" y1="140" x2="150" y2="160" class="comp"/><line x1="145" y1="150" x2="60" y2="150" class="wire"/><line x1="60" y1="150" x2="60" y2="50" class="wire"/><text x="118" y="32" class="lbl-sm">battery</text>`,
+ finalAnswer:"Voltage U (in Volts) is the push that drives charges; a voltmeter measures it, connected in parallel.",
+ rule:"voltmeter is connected in PARALLEL",
+ steps:[
+  {key:"a", prompt:`Voltage is the ___ that pushes charges around a circuit.`,
+   choices:[`force / push (like a pump)`,`weight`,`friction`], correct:0,
+   explain:`Voltage is the push (force) that drives charges around — like a pump pushing water.`,
+   hint:`Think of a pump pushing water.`,
+   add:`<text x="78" y="100" class="lab-t">U = the push</text>`},
+  {key:"b", prompt:`The symbol and unit of voltage are…`,
+   choices:[`U, measured in Volts (V)`,`I, measured in Amperes (A)`,`R, measured in metres`], correct:0,
+   explain:`Voltage uses the symbol U and the unit Volt (V).`,
+   hint:`Voltage → Volts.`, add:``},
+  {key:"c", prompt:`A voltmeter measures voltage. It is connected…`,
+   choices:[`in parallel (across the component)`,`in series (in the main line)`,`nowhere special`], correct:0,
+   explain:`A voltmeter is always connected in parallel, across the component it measures.`,
+   hint:`It branches off across the part.`,
+   add:`<line x1="145" y1="150" x2="145" y2="188" class="comp"/><line x1="175" y1="150" x2="175" y2="188" class="comp"/><circle cx="160" cy="188" r="13" class="comp"/><text x="155" y="193" class="lbl">V</text><text x="180" y="192" class="lbl-sm">voltmeter (parallel)</text>`}
+ ]},
+
+{type:"ex", num:"E8", topic:"Circuits", title:"Current (I) & its direction", viewBox:"0 0 300 210",
+ given:`Current is the flow of electrons. Learn its symbol, unit, direction, and how to measure it.`,
+ svgBase:`<line x1="55" y1="50" x2="125" y2="50" class="wire"/><line x1="135" y1="40" x2="135" y2="60" class="comp"/><line x1="150" y1="46" x2="150" y2="54" class="comp" stroke-width="4.5"/><text x="123" y="33" class="lbl-sm">+</text><text x="155" y="33" class="lbl-sm">−</text><line x1="160" y1="50" x2="245" y2="50" class="wire"/><line x1="245" y1="50" x2="245" y2="160" class="wire"/><line x1="245" y1="160" x2="178" y2="160" class="wire"/><circle cx="160" cy="160" r="15" class="comp"/><line x1="150" y1="150" x2="170" y2="170" class="comp"/><line x1="170" y1="150" x2="150" y2="170" class="comp"/><line x1="142" y1="160" x2="55" y2="160" class="wire"/><line x1="55" y1="160" x2="55" y2="50" class="wire"/><text x="150" y="188" class="lbl-sm">lamp</text>`,
+ finalAnswer:"Current I (Amperes) = flow of electrons. Electrons flow − → +; the conventional current is drawn + → −. An ammeter (in series) measures it.",
+ rule:"electrons − to + · conventional current + to − · ammeter in series",
+ steps:[
+  {key:"a", prompt:`An electric current is the flow of…`,
+   choices:[`electrons through the wires`,`water through the wires`,`heat`], correct:0,
+   explain:`An electric current is the flow of electrons through the wires and components.`,
+   hint:`Tiny negative particles in metals.`, add:``},
+  {key:"b", prompt:`The symbol and unit of current are…`,
+   choices:[`I, measured in Amperes (A)`,`U, measured in Volts`,`m, measured in metres`], correct:0,
+   explain:`Current uses the symbol I and the unit Ampere (A).`,
+   hint:`Current → Amperes.`, add:``},
+  {key:"c", prompt:`The ELECTRONS actually flow from the ___ terminal to the ___ terminal.`,
+   choices:[`negative (−) → positive (+)`,`positive (+) → negative (−)`,`they don't move`], correct:0,
+   explain:`Real electrons flow from the negative terminal to the positive terminal.`,
+   hint:`Electrons are negative and are pushed away from −.`,
+   add:`<line x1="245" y1="92" x2="245" y2="124" class="vec" stroke="#2563eb" marker-end="url(#ahT)"/><text x="120" y="100" class="lab-t">electrons: − → +</text>`},
+  {key:"d", prompt:`The CONVENTIONAL current (the one we draw) flows from ___ to ___.`,
+   choices:[`positive (+) → negative (−)`,`negative (−) → positive (+)`,`both ways at once`], correct:0,
+   explain:`By convention we draw the current from + to − (opposite to the electrons).`,
+   hint:`It's the OPPOSITE of the electron flow.`,
+   add:`<line x1="262" y1="124" x2="262" y2="92" class="vec" stroke="#dc2626" marker-end="url(#ahW)"/><text x="120" y="118" class="lab-w">conventional: + → −</text>`},
+  {key:"e", prompt:`Current is measured with an ammeter. It is connected…`,
+   choices:[`in series (as part of the main circuit)`,`in parallel (branched off)`,`outside the circuit`], correct:0,
+   explain:`An ammeter is always connected in series, so all the current passes through it.`,
+   hint:`The current must go THROUGH it.`,
+   add:`<circle cx="90" cy="50" r="13" class="comp" fill="#fff"/><text x="85" y="55" class="lbl">A</text><text x="74" y="80" class="lbl-sm">ammeter (series)</text>`}
+ ]},
+
+/* =========================================================
+   PART 6 — SERIES, PARALLEL, MEASURING & CALCULATING
+   ========================================================= */
+{type:"part", html:`🟣 PART 6 — SERIES, PARALLEL &amp; MEASURING`},
+
+{type:"lesson", html:`<h3>📘 Lesson 12 — Series vs parallel circuits</h3>
+<ul>
+<li><b>Series:</b> components are joined <b>end-to-end in one single loop</b> (one path). If one bulb blows, <b>all</b> go out.</li>
+<li><b>Parallel:</b> components are on <b>separate branches, side by side</b> (many paths). If one bulb blows, the others <b>stay lit</b>.</li>
+</ul>`},
+
+{type:"ex", num:"E9", topic:"Circuits", title:"Series vs parallel", viewBox:"0 0 320 252",
+ given:`Compare a series circuit (one loop) with a parallel circuit (branches).`,
+ finalAnswer:"Series = one loop (one blows → all off). Parallel = branches (one blows → others stay on).",
+ rule:"series: one path · parallel: many paths",
+ steps:[
+  {key:"a", prompt:`In a SERIES circuit, the components are connected…`,
+   choices:[`end-to-end, in one single loop`,`side by side, in branches`,`not connected at all`], correct:0,
+   explain:`A series circuit is one single loop — the current has only one path through every component.`,
+   hint:`One loop, one path.`,
+   add:`<text x="40" y="24" class="lbl">SERIES (one loop)</text><line x1="45" y1="48" x2="118" y2="48" class="wire"/><line x1="130" y1="40" x2="130" y2="56" class="comp"/><line x1="140" y1="44" x2="140" y2="52" class="comp" stroke-width="4"/><line x1="152" y1="48" x2="245" y2="48" class="wire"/><line x1="245" y1="48" x2="245" y2="108" class="wire"/><line x1="245" y1="108" x2="45" y2="108" class="wire"/><line x1="45" y1="108" x2="45" y2="48" class="wire"/><circle cx="170" cy="108" r="11" class="comp"/><line x1="162" y1="100" x2="178" y2="116" class="comp"/><line x1="178" y1="100" x2="162" y2="116" class="comp"/><circle cx="110" cy="108" r="11" class="comp"/><line x1="102" y1="100" x2="118" y2="116" class="comp"/><line x1="118" y1="100" x2="102" y2="116" class="comp"/>`},
+  {key:"b", prompt:`In a series circuit, if ONE bulb blows, the others…`,
+   choices:[`all go out (the single path is broken)`,`stay lit`,`get brighter`], correct:0,
+   explain:`There is only one path, so a break anywhere stops the current — all the bulbs go out.`,
+   hint:`Only one path…`,
+   add:`<line x1="100" y1="98" x2="120" y2="118" stroke="#dc2626" stroke-width="3"/><text x="55" y="134" class="lab-w">one blows → all off</text>`},
+  {key:"c", prompt:`In a PARALLEL circuit, the components are connected…`,
+   choices:[`side by side, on separate branches`,`end-to-end in one loop`,`inside the cell`], correct:0,
+   explain:`A parallel circuit has separate branches — the current can take more than one path.`,
+   hint:`Branches, side by side.`,
+   add:`<text x="40" y="158" class="lbl">PARALLEL (branches)</text><line x1="45" y1="178" x2="118" y2="178" class="wire"/><line x1="130" y1="170" x2="130" y2="186" class="comp"/><line x1="140" y1="174" x2="140" y2="182" class="comp" stroke-width="4"/><line x1="152" y1="178" x2="245" y2="178" class="wire"/><line x1="45" y1="178" x2="45" y2="240" class="wire"/><line x1="245" y1="178" x2="245" y2="240" class="wire"/><line x1="45" y1="208" x2="245" y2="208" class="wire"/><circle cx="142" cy="208" r="11" class="comp"/><line x1="134" y1="200" x2="150" y2="216" class="comp"/><line x1="150" y1="200" x2="134" y2="216" class="comp"/><line x1="45" y1="240" x2="245" y2="240" class="wire"/><circle cx="142" cy="240" r="11" class="comp"/><line x1="134" y1="232" x2="150" y2="248" class="comp"/><line x1="150" y1="232" x2="134" y2="248" class="comp"/>`},
+  {key:"d", prompt:`In a parallel circuit, if one bulb blows, the others…`,
+   choices:[`stay lit (there is still a complete path)`,`all go out`,`explode`], correct:0,
+   explain:`Each branch is its own path, so the other branches still work and stay lit.`,
+   hint:`More than one path…`,
+   add:`<line x1="132" y1="198" x2="152" y2="218" stroke="#dc2626" stroke-width="3"/><circle cx="142" cy="240" r="17" fill="none" stroke="#facc15" stroke-width="2.5"/><text x="162" y="244" class="lab-g">others stay lit</text>`}
+ ]},
+
+{type:"lesson", html:`<h3>📗 Lesson 13 — Measuring &amp; calculating</h3>
+<ul>
+<li><b>Ammeter</b> (measures current) → connected <b>in series</b>. <b>Voltmeter</b> (measures voltage) → connected <b>in parallel</b>. A <b>multimeter</b> can do both.</li>
+<li><b>Current:</b> SERIES → the current is the <b>same</b> everywhere. PARALLEL → currents <b>add</b>: I = I₁ + I₂.</li>
+<li><b>Voltage:</b> SERIES → voltages <b>add</b>: U = U₁ + U₂. PARALLEL → voltage is the <b>same</b> across each branch.</li>
+</ul>`},
+
+{type:"ex", num:"E10", topic:"Circuits", title:"Where do the meters go?", viewBox:"0 0 320 205",
+ given:`Place the ammeter and the voltmeter correctly in the circuit.`,
+ svgBase:`<line x1="55" y1="50" x2="125" y2="50" class="wire"/><line x1="135" y1="40" x2="135" y2="60" class="comp"/><line x1="148" y1="46" x2="148" y2="54" class="comp" stroke-width="4.5"/><line x1="160" y1="50" x2="245" y2="50" class="wire"/><line x1="245" y1="50" x2="245" y2="150" class="wire"/><line x1="245" y1="150" x2="178" y2="150" class="wire"/><circle cx="160" cy="150" r="15" class="comp"/><line x1="150" y1="140" x2="170" y2="160" class="comp"/><line x1="170" y1="140" x2="150" y2="160" class="comp"/><line x1="142" y1="150" x2="55" y2="150" class="wire"/><line x1="55" y1="150" x2="55" y2="50" class="wire"/><text x="148" y="176" class="lbl-sm">lamp</text>`,
+ finalAnswer:"Ammeter → in series; Voltmeter → in parallel; a multimeter can do both.",
+ rule:"ammeter in series · voltmeter in parallel",
+ steps:[
+  {key:"a", prompt:`An AMMETER measures current. It must be connected…`,
+   choices:[`in series (in the main line, so all the current passes through it)`,`in parallel (branched off)`,`across the battery only`], correct:0,
+   explain:`An ammeter goes in series so that the whole current flows through it.`,
+   hint:`The current must pass THROUGH it.`,
+   add:`<circle cx="90" cy="50" r="12" class="comp" fill="#fff"/><text x="85" y="55" class="lbl">A</text><text x="70" y="34" class="lbl-sm">ammeter (series)</text>`},
+  {key:"b", prompt:`A VOLTMETER measures voltage. It must be connected…`,
+   choices:[`in parallel (across the component)`,`in series (in the main line)`,`nowhere special`], correct:0,
+   explain:`A voltmeter goes in parallel, across the component whose voltage you want.`,
+   hint:`It branches off across the part.`,
+   add:`<line x1="142" y1="150" x2="142" y2="182" class="comp"/><line x1="178" y1="150" x2="178" y2="182" class="comp"/><circle cx="160" cy="185" r="11" class="comp"/><text x="155" y="190" class="lbl">V</text><text x="184" y="189" class="lbl-sm">voltmeter (parallel)</text>`},
+  {key:"c", prompt:`A multimeter can act as BOTH an ammeter and a voltmeter. Is this true?`,
+   choices:[`True`,`False`], correct:0,
+   explain:`Yes — a multimeter has settings to measure current OR voltage (and more).`,
+   hint:`"Multi" = many uses.`, add:``}
+ ]},
+
+{type:"ex", num:"E11", topic:"Circuits", title:"Calculating current", viewBox:"0 0 320 252",
+ given:`Find the current in series and parallel circuits.`,
+ finalAnswer:"Series: current is the same everywhere. Parallel: currents add, I = I₁ + I₂.",
+ rule:"series I is the same · parallel I = I₁ + I₂",
+ steps:[
+  {key:"a", prompt:`In a SERIES circuit, the current is…`,
+   choices:[`the same at every point`,`different at every point`,`zero`], correct:0,
+   explain:`In a single loop, the same current flows through every component.`,
+   hint:`One loop → one current.`,
+   add:`<text x="40" y="24" class="lbl">SERIES — same current</text><line x1="45" y1="48" x2="118" y2="48" class="wire"/><line x1="130" y1="40" x2="130" y2="56" class="comp"/><line x1="140" y1="44" x2="140" y2="52" class="comp" stroke-width="4"/><line x1="152" y1="48" x2="245" y2="48" class="wire"/><line x1="245" y1="48" x2="245" y2="108" class="wire"/><line x1="245" y1="108" x2="45" y2="108" class="wire"/><line x1="45" y1="108" x2="45" y2="48" class="wire"/><circle cx="150" cy="108" r="11" class="comp"/><line x1="142" y1="100" x2="158" y2="116" class="comp"/><line x1="158" y1="100" x2="142" y2="116" class="comp"/><text x="180" y="42" class="dim">2 A</text><text x="250" y="84" class="dim">2 A</text><text x="92" y="102" class="dim">2 A</text>`},
+  {key:"b", prompt:`A series circuit reads 2 A near the cell. At the lamp the current is…`,
+   choices:[`2 A (the same)`,`1 A`,`4 A`], correct:0,
+   explain:`Current is the same everywhere in series, so it is still 2 A at the lamp.`,
+   hint:`Same everywhere in series.`, add:``},
+  {key:"c", prompt:`In a PARALLEL circuit the main current splits between the branches. The rule is…`,
+   choices:[`I = I₁ + I₂ (currents add)`,`I = I₁ − I₂`,`I = I₁ × I₂`], correct:0,
+   explain:`The branch currents add up to the main current: I = I₁ + I₂.`,
+   hint:`The branches share the total.`,
+   add:`<text x="40" y="158" class="lbl">PARALLEL — currents add</text><line x1="45" y1="178" x2="118" y2="178" class="wire"/><line x1="130" y1="170" x2="130" y2="186" class="comp"/><line x1="140" y1="174" x2="140" y2="182" class="comp" stroke-width="4"/><line x1="152" y1="178" x2="245" y2="178" class="wire"/><line x1="45" y1="178" x2="45" y2="240" class="wire"/><line x1="245" y1="178" x2="245" y2="240" class="wire"/><line x1="45" y1="208" x2="245" y2="208" class="wire"/><circle cx="140" cy="208" r="10" class="comp"/><line x1="133" y1="201" x2="147" y2="215" class="comp"/><line x1="147" y1="201" x2="133" y2="215" class="comp"/><text x="195" y="204" class="dim">1 A</text><line x1="45" y1="240" x2="245" y2="240" class="wire"/><circle cx="140" cy="240" r="10" class="comp"/><line x1="133" y1="233" x2="147" y2="247" class="comp"/><line x1="147" y1="233" x2="133" y2="247" class="comp"/><text x="195" y="236" class="dim">1 A</text>`},
+  {key:"d", prompt:`Two parallel branches carry 1 A and 1 A. The main current I = ?`,
+   choices:[`2 A`,`1 A`,`0.5 A`], correct:0,
+   explain:`I = I₁ + I₂ = 1 + 1 = 2 A.`,
+   hint:`Add the branch currents.`,
+   add:`<text x="52" y="172" class="dim">I = 1 + 1 = 2 A</text>`}
+ ]},
+
+{type:"ex", num:"E12", topic:"Circuits", title:"Calculating voltage", viewBox:"0 0 320 252",
+ given:`Find the voltage in series and parallel circuits.`,
+ finalAnswer:"Series: U = U₁ + U₂ (voltages add). Parallel: voltage is the same across each branch.",
+ rule:"series U adds · parallel U is the same",
+ steps:[
+  {key:"a", prompt:`In a SERIES circuit the voltages of the components…`,
+   choices:[`add up: U = U₁ + U₂`,`are always the same`,`cancel to zero`], correct:0,
+   explain:`The battery voltage is shared, so the component voltages add up to it: U = U₁ + U₂.`,
+   hint:`They share the battery's push.`,
+   add:`<text x="40" y="24" class="lbl">SERIES — voltages add</text><line x1="45" y1="48" x2="112" y2="48" class="wire"/><line x1="124" y1="40" x2="124" y2="56" class="comp"/><line x1="134" y1="44" x2="134" y2="52" class="comp" stroke-width="4"/><text x="142" y="42" class="dim">6 V</text><line x1="170" y1="48" x2="245" y2="48" class="wire"/><line x1="245" y1="48" x2="245" y2="108" class="wire"/><line x1="245" y1="108" x2="45" y2="108" class="wire"/><line x1="45" y1="108" x2="45" y2="48" class="wire"/><circle cx="110" cy="108" r="11" class="comp"/><line x1="102" y1="100" x2="118" y2="116" class="comp"/><line x1="118" y1="100" x2="102" y2="116" class="comp"/><text x="96" y="130" class="dim">4 V</text><circle cx="185" cy="108" r="11" class="comp"/><line x1="177" y1="100" x2="193" y2="116" class="comp"/><line x1="193" y1="100" x2="177" y2="116" class="comp"/><text x="173" y="130" class="dim">2 V</text>`},
+  {key:"b", prompt:`A 6 V battery drives two bulbs in series. One reads 4 V; the other reads…`,
+   choices:[`2 V (because 4 + 2 = 6)`,`6 V`,`10 V`], correct:0,
+   explain:`U = U₁ + U₂, so 6 = 4 + U₂ → U₂ = 2 V.`,
+   hint:`The two must add to 6 V.`, add:``},
+  {key:"c", prompt:`In a PARALLEL circuit, the voltage across each branch is…`,
+   choices:[`the same (each branch is across the same two terminals)`,`added together`,`zero`], correct:0,
+   explain:`Branches share the same two ends, so each gets the full, same voltage.`,
+   hint:`Same two terminals → same voltage.`,
+   add:`<text x="40" y="158" class="lbl">PARALLEL — same voltage</text><line x1="45" y1="178" x2="112" y2="178" class="wire"/><line x1="124" y1="170" x2="124" y2="186" class="comp"/><line x1="134" y1="174" x2="134" y2="182" class="comp" stroke-width="4"/><text x="140" y="172" class="dim">3 V</text><line x1="160" y1="178" x2="245" y2="178" class="wire"/><line x1="45" y1="178" x2="45" y2="240" class="wire"/><line x1="245" y1="178" x2="245" y2="240" class="wire"/><line x1="45" y1="208" x2="245" y2="208" class="wire"/><circle cx="140" cy="208" r="10" class="comp"/><line x1="133" y1="201" x2="147" y2="215" class="comp"/><line x1="147" y1="201" x2="133" y2="215" class="comp"/><text x="195" y="204" class="dim">3 V</text><line x1="45" y1="240" x2="245" y2="240" class="wire"/><circle cx="140" cy="240" r="10" class="comp"/><line x1="133" y1="233" x2="147" y2="247" class="comp"/><line x1="147" y1="233" x2="133" y2="247" class="comp"/><text x="195" y="236" class="dim">3 V</text>`},
+  {key:"d", prompt:`A 3 V battery has two bulbs in parallel. Each bulb gets…`,
+   choices:[`3 V`,`1.5 V`,`6 V`], correct:0,
+   explain:`Voltage is the same across each parallel branch, so each bulb gets the full 3 V.`,
+   hint:`Same voltage on every branch.`, add:``}
+ ]},
+
+{type:"ex", num:"E13", topic:"Circuits", title:"Important notes (switches & open circuits)", noDraw:true,
+ given:`Key facts to remember about voltage and current across switches, wires and open circuits.`,
+ finalAnswer:"Closed switch & plain wire & any device in an open circuit: 0 V. Open switch: full battery voltage. A generator's voltage stays the same. Open circuit: current = 0 A everywhere.",
+ rule:"open switch = battery voltage · open circuit → I = 0 A & 0 V across devices",
+ steps:[
+  {key:"a", prompt:`The voltage across a CLOSED switch is…`,
+   choices:[`0 V`,`the full battery voltage`,`1 V`], correct:0,
+   explain:`A closed switch is just a piece of connected metal, so the voltage across it is 0 V.`,
+   hint:`Closed switch ≈ a plain wire.`},
+  {key:"b", prompt:`The voltage across an OPEN switch is…`,
+   choices:[`the full battery voltage`,`0 V`,`half the battery voltage`], correct:0,
+   explain:`An open switch carries the whole battery voltage across its gap.`,
+   hint:`The gap takes all the push.`},
+  {key:"c", prompt:`The voltage across a plain connecting WIRE (or a short circuit) is…`,
+   choices:[`0 V`,`the battery voltage`,`it depends on the colour`], correct:0,
+   explain:`A plain wire (and a short circuit) has 0 V across it.`,
+   hint:`No component = no voltage drop.`},
+  {key:"d", prompt:`When a circuit is OPEN (broken), the current in any device is…`,
+   choices:[`0 A`,`maximum`,`unchanged`], correct:0,
+   explain:`If the circuit is broken, no current can flow anywhere — current = 0 A.`,
+   hint:`Broken path = no flow.`},
+  {key:"e", prompt:`The voltage provided by a generator (the source) …`,
+   choices:[`stays the same`,`drops to 0 V`,`doubles`], correct:0,
+   explain:`The source/generator keeps providing its voltage — it does not change.`,
+   hint:`The source is what provides the voltage.`},
+  {key:"f", prompt:`When the circuit is OPEN, the voltage across any DEVICE (like a lamp) is…`,
+   choices:[`0 V`,`the full battery voltage`,`unchanged`], correct:0,
+   explain:`No current flows, so each device has 0 V across it — the open switch holds the full battery voltage instead.`,
+   hint:`No current → no voltage across the lamp.`}
+ ]}
+
+//__MORE__
+];
+
+/* ================= ENGINE ================= */
+const app = document.getElementById("app");
+let totalEx = 0, solved = 0;
+
+function updateScore(){
+  document.getElementById("scoreNum").textContent = solved;
+  document.getElementById("scoreFill").style.width = totalEx ? (solved/totalEx*100)+"%" : "0%";
+  if(totalEx && solved === totalEx){ document.getElementById("celebrate").hidden = false; }
+}
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+function makeLesson(it){
+  const d=document.createElement("div"); d.className="lesson"; d.innerHTML=it.html;
+  if(ttsOK){ const b=document.createElement("button"); b.className="rdbtn lesson-rd"; b.textContent="🔈 Read this lesson"; b.addEventListener("click",()=>speak(it.html)); d.appendChild(b); }
+  return d;
+}
+function makePart(it){ const d=document.createElement("div"); d.className="part"; d.innerHTML="<h2>"+it.html+"</h2>"; return d; }
+
+function makeExercise(ex){
+  const hasFig = !ex.noDraw;
+  const card=document.createElement("section");
+  card.className="exq"; card.id="exq-"+ex.num;
+  card.innerHTML=`
+    <div class="exq-h"><span class="tag">${ex.num}</span><span class="exq-title">${ex.title}</span><span class="badge">${ex.num}</span></div>
+    <div class="exq-body">
+      <div class="given">${ex.given}</div>
+      <div class="layout ${hasFig?'has-fig':''}">
+        ${hasFig?`<div class="stage"><svg class="canvas" viewBox="${ex.viewBox}" xmlns="${SVGNS}"></svg></div>`:``}
+        <div class="qa"></div>
+      </div>
+    </div>`;
+  const canvas = hasFig ? card.querySelector(".canvas") : null;
+  const qa=card.querySelector(".qa");
+  const badge=card.querySelector(".badge");
+
+  if(canvas){
+    canvas.innerHTML = DEFS + (ex.svgBase || "");
+    if(!ex.svgBase){
+      const vb=ex.viewBox.split(" ").map(Number);
+      const hint=document.createElementNS(SVGNS,"text");
+      hint.setAttribute("x",vb[2]/2); hint.setAttribute("y",vb[3]/2);
+      hint.setAttribute("text-anchor","middle"); hint.setAttribute("class","hintxt");
+      hint.textContent="✏️ pick an answer to start";
+      canvas.appendChild(hint);
+    }
+  }
+
+  let stepIdx=0, finished=false;
+
+  function reveal(markup, clear){
+    if(!canvas) return;
+    const h=canvas.querySelector(".hintxt"); if(h) h.remove();
+    if(clear){ canvas.querySelectorAll("g.ink").forEach(n=>n.remove()); }
+    if(!markup) return;
+    const g=document.createElementNS(SVGNS,"g");
+    g.setAttribute("class","ink"); g.innerHTML=markup;
+    canvas.appendChild(g);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>g.classList.add("shown")));
+  }
+
+  function showStep(){
+    const st=ex.steps[stepIdx];
+    let attempts=0;
+    const order=shuffle(st.choices.map((c,i)=>({c,i})));
+    const correctPos=order.findIndex(o=>o.i===st.correct);
+    qa.innerHTML=`
+      <div class="stepbar">Step ${st.key} · ${stepIdx+1} of ${ex.steps.length} <button class="rdbtn" title="Read this question aloud">🔈</button></div>
+      <div class="prompt">${st.prompt}</div>
+      <div class="choices"></div>
+      <div class="feedback" hidden></div>
+      <div class="navrow"></div>`;
+    const choicesEl=qa.querySelector(".choices");
+    const fb=qa.querySelector(".feedback");
+    const nav=qa.querySelector(".navrow");
+    const readText = st.prompt + ". Your options are: " + order.map((o,i)=>"Option "+(i+1)+", "+o.c).join(". ");
+    qa.querySelector(".rdbtn").addEventListener("click", ()=>speak(readText));
+    speak(readText);
+    order.forEach((o,pos)=>{
+      const b=document.createElement("button");
+      b.className="choice"; b.innerHTML=o.c;
+      b.addEventListener("click",()=>{
+        if(b.classList.contains("locked")) return;
+        if(pos===correctPos){
+          sfx("correct");
+          b.classList.add("correct","locked");
+          [...choicesEl.children].forEach(c=>c.classList.add("locked"));
+          fb.hidden=false; fb.className="feedback ok"; fb.innerHTML="✓ "+st.explain;
+          speak("Correct! " + st.explain);
+          reveal(st.add, st.clear);
+          if(stepIdx<ex.steps.length-1){
+            const nb=document.createElement("button");
+            nb.className="next"; nb.textContent="Next step ▸";
+            nb.addEventListener("click",()=>{ stepIdx++; showStep(); });
+            nav.appendChild(nb);
+          } else { finish(); }
+        } else {
+          sfx("wrong");
+          attempts++;
+          b.classList.add("wrong","locked");
+          fb.hidden=false; fb.className="feedback no";
+          fb.innerHTML="✗ "+(st.hint?st.hint:"Not quite — try again!");
+          speak("Not quite. " + (st.hint||"Try again."));
+          if(attempts>=2){ choicesEl.children[correctPos].classList.add("pulse"); }
+        }
+      });
+      choicesEl.appendChild(b);
+    });
+  }
+
+  function finish(){
+    if(finished) return; finished=true;
+    sfx("done");
+    badge.textContent="✓"; badge.classList.add("done");
+    const nav=qa.querySelector(".navrow");
+    const done=document.createElement("div");
+    done.className="solved";
+    done.innerHTML=`<div class="ans">✔ ${ex.finalAnswer}</div>`+(ex.rule?`<div class="rulechip">📌 Rule: ${ex.rule}</div>`:``);
+    if(nav){ nav.innerHTML=""; nav.appendChild(done); } else { qa.appendChild(done); }
+    solved++; updateScore();
+  }
+
+  if(DEBUG_ALL){
+    if(canvas){ canvas.classList.add("debug"); ex.steps.forEach(s=>reveal(s.add, s.clear)); }
+    qa.innerHTML=`<div class="solved"><div class="ans">✔ ${ex.finalAnswer}</div>`+(ex.rule?`<div class="rulechip">📌 Rule: ${ex.rule}</div>`:``)+`</div>`;
+  } else { showStep(); }
+  return card;
+}
+
+ITEMS.forEach(it=>{
+  if(it.type==="lesson") app.appendChild(makeLesson(it));
+  else if(it.type==="part") app.appendChild(makePart(it));
+  else { totalEx++; app.appendChild(makeExercise(it)); }
+});
+document.getElementById("scoreTot").textContent = totalEx;
+updateScore();
+</script>
+</body>
+</html>
